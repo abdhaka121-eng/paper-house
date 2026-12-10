@@ -18,7 +18,7 @@ begin
   v_phone := regexp_replace(coalesce(new.raw_user_meta_data->>'phone',''), '[^0-9+]', '', 'g');
   if v_phone like '01%' then v_phone := '+88' || v_phone; end if;
   if v_phone like '8801%' then v_phone := '+' || v_phone; end if;
-  if v_phone !~ '^\\+8801[3-9][0-9]{8}$' then raise exception 'A valid Bangladesh mobile number is required'; end if;
+  if v_phone !~ '^\+8801[3-9][0-9]{8}$' then raise exception 'A valid Bangladesh mobile number is required'; end if;
   insert into public.customer_profiles(user_id,full_name,email,phone)
   values(new.id,coalesce(new.raw_user_meta_data->>'full_name',''),lower(new.email),v_phone)
   on conflict(user_id) do update set full_name=excluded.full_name,email=excluded.email,phone=excluded.phone;
