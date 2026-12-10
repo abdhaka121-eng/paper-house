@@ -18,7 +18,8 @@ $('customerNavOpen').onclick=()=>{if(!user)showModal('customerModal')};
 function updateCustomerUI(){
  const loggedIn=!!user;
  $('customerNavOpen').classList.toggle('hidden',loggedIn);
- $('customerOpen').classList.toggle('hidden',loggedIn);
+ $('customerOpen').classList.remove('hidden');
+ $('customerOpen').disabled=loggedIn;
  $('logoutBtn').classList.toggle('hidden',!loggedIn);
  if(loggedIn){const meta=user.user_metadata||{};const displayName=meta.full_name||meta.name||user.email?.split('@')[0]||'কাস্টমার';$('customerOpen').textContent=displayName;}
 }
