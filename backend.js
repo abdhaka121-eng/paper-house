@@ -1,0 +1,90 @@
+/* Paper House: Supabase-backed storefront. Configure supabase-config.js first. */
+(function(){
+'use strict';
+const cfg=window.PAPER_HOUSE_CONFIG||{};
+const statusEl=()=>document.getElementById('backendStatus');
+let client=null,user=null,isAdmin=false,cart=JSON.parse(localStorage.getItem('ph_cart')||'[]');
+const $=id=>document.getElementById(id);
+const money=n=>'৳'+Number(n||0).toLocaleString('bn-BD');
+const esc2=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function msg(s){if(typeof toast==='function')toast(s);else alert(s)}
+function showModal(id){$(id).classList.add('open')}
+function hideModal(id){$(id).classList.remove('open')}
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>hideModal(b.dataset.close)));
+document.querySelectorAll('.modalback').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));
+$('loginOpen').onclick=()=>showModal('loginModal');
+$('cartOpen').onclick=()=>{drawCart();showModal('cartModal')};
+$('loginForm').onsubmit=async e=>{e.preventDefault();if(!client)return;const {error}=await client.auth.signInWithPassword({email:$('loginEmail').value,password:$('loginPassword').value});if(error){$('loginError').textContent=error.message;return}hideModal('loginModal');await checkAdmin()};
+$('logoutBtn').onclick=async()=>{await client.auth.signOut();user=null;isAdmin=false;$('admin').classList.remove('logged-in');$('logoutBtn').classList.add('hidden');$('loginOpen').classList.remove('hidden');msg('লগআউট হয়েছে')};
+function setStatus(s){if(statusEl())statusEl().textContent=s}
+async function init(){
+ if(!cfg.url||!cfg.anonKey||cfg.url.includes('YOUR_')||!window.supabase){setStatus('ডেটাবেস কনফিগার করা হয়নি — README-এর নির্দেশনা অনুসরণ করুন।');$('admin').classList.remove('logged-in');return}
+ client=window.supabase.createClient(cfg.url,cfg.anonKey);
+ try{const {data,error}=await client.from('site_settings').select('*').eq('id',1).maybeSingle();if(!error&&data){settings={name:data.site_name||'Paper House',logo:data.logo_url||''};}
+ await loadPublicData();const {data:s}=await client.auth.getSession();if(s.session){user=s.session.user;await checkAdmin()}setStatus('অনলাইন স্টোর সংযুক্ত ✓');client.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;setTimeout(checkAdmin,0)});
+ }catch(e){setStatus('সংযোগ সমস্যা: '+e.message)}
+}
+async function loadPublicData(){
+ const [pr,cr]=await Promise.all([client.from('products').select('*').eq('active',true).order('created_at',{ascending:false}),client.from('categories').select('*').order('sort_order')]);
+ if(!pr.error)products=(pr.data||[]).map(p=>({id:p.id,name:p.name,category:p.category_name,price:Number(p.price),emoji:p.emoji||'📦',description:p.description||'',image:p.image_url||''}));
+ if(!cr.error&&cr.data?.length)categories=cr.data.map(c=>({id:c.id,name:c.name,emoji:c.emoji||'📦'}));
+ render();$('siteName').value=settings.name;$('logoPreview').src=settings.logo||'';
+}
+async function checkAdmin(){
+ if(!client||!user)return;
+ const {data,error}=await client.from('admin_users').select('user_id').eq('user_id',user.id).maybeSingle();
+ isAdmin=!!data&&!error;$('admin').classList.toggle('logged-in',isAdmin);$('logoutBtn').classList.toggle('hidden',!user);$('loginOpen').classList.toggle('hidden',!!user);
+ if(user&&!isAdmin)msg('এই অ্যাকাউন্টে অ্যাডমিন অনুমতি নেই।');
+ if(isAdmin){setStatus('অ্যাডমিন হিসেবে লগইন: '+user.email);await loadAdminData();addOrdersTab()}
+}
+async function loadAdminData(){const {data}=await client.from('products').select('*').order('created_at',{ascending:false});if(data)products=data.map(p=>({id:p.id,name:p.name,category:p.category_name,price:Number(p.price),emoji:p.emoji||'📦',description:p.description||'',image:p.image_url||''}));const {data:c}=await client.from('categories').select('*').order('sort_order');if(c)categories=c.map(x=>({id:x.id,name:x.name,emoji:x.emoji||'📦'}));render()}
+async function uploadImage(file,folder){
+ if(!file)return null;if(!file.type.startsWith('image/'))throw Error('শুধু ছবি আপলোড করা যাবে');if(file.size>5*1024*1024)throw Error('ছবির সাইজ ৫ MB-এর কম হতে হবে');
+ const ext=(file.name.split('.').pop()||'jpg').replace(/[^a-z0-9]/gi,'').toLowerCase()||'jpg',path=folder+'/'+crypto.randomUUID()+'.'+ext;
+ const {error}=await client.storage.from('product-images').upload(path,file,{upsert:false,contentType:file.type});if(error)throw error;
+ const {data}=client.storage.from('product-images').getPublicUrl(path);return data.publicUrl;
+}
+function renderProducts(){
+ const q=$('search').value.toLowerCase(),cat=$('filter').value;
+ const arr=products.filter(p=>(p.name+' '+p.description).toLowerCase().includes(q)&&(!cat||p.category===cat));
+ $('productGrid').innerHTML=arr.map(p=>'<article class="product"><div class="photo">'+(p.image?'<img src="'+esc2(p.image)+'" alt="'+esc2(p.name)+'" loading="lazy">':esc2(p.emoji))+'</div><div class="pbody"><span class="tag">'+esc2(p.category)+'</span><h3>'+esc2(p.name)+'</h3><p class="sub">'+esc2(p.description)+'</p><div class="productfoot"><span class="price">'+money(p.price)+'</span><button class="buy" onclick="window.PH.addToCart(\''+String(p.id)+'\')">কার্টে যোগ</button></div></div></article>').join('')||'<div class="empty">এই মুহূর্তে কোনো পণ্য পাওয়া যায়নি।</div>';
+}
+function render(){
+ $('brandName').textContent=settings.name;$('footerName').textContent=settings.name;document.title=settings.name+' — রঙিন স্টেশনারি শপ';
+ const logo=$('brandLogo'),icon=$('brandIcon');if(settings.logo){logo.src=settings.logo;logo.classList.remove('hidden');icon.classList.add('hidden')}else{logo.classList.add('hidden');icon.classList.remove('hidden')}
+ $('categoryGrid').innerHTML=categories.map(c=>'<div class="cat" onclick="chooseCategory(\''+esc2(c.name).replace(/'/g,"\\'")+'\')"><span>'+esc2(c.emoji)+'</span>'+esc2(c.name)+'</div>').join('');
+ const f=$('filter'),old=f.value;f.innerHTML='<option value="">সব ক্যাটাগরি</option>'+categories.map(c=>'<option>'+esc2(c.name)+'</option>').join('');f.value=old;renderProducts();
+ $('pCategory').innerHTML=categories.map(c=>'<option>'+esc2(c.name)+'</option>').join('');
+ if(isAdmin){$('adminProducts').innerHTML=products.map(p=>'<tr><td>'+(p.image?'<img class="smallimg" src="'+esc2(p.image)+'">':esc2(p.emoji))+'</td><td>'+esc2(p.name)+'</td><td>'+esc2(p.category)+'</td><td>'+money(p.price)+'</td><td><button class="secondary" onclick="window.PH.edit(\''+String(p.id)+'\')">এডিট</button> <button class="danger" onclick="window.PH.del(\''+String(p.id)+'\')">মুছুন</button></td></tr>').join('')||'<tr><td colspan="5">কোনো পণ্য নেই</td></tr>';
+ $('adminCategories').innerHTML=categories.map(c=>'<p>'+esc2(c.emoji)+' '+esc2(c.name)+' <button class="danger" onclick="window.PH.delCat(\''+String(c.id||'')+'\')">মুছুন</button></p>').join('')}
+ $('year').textContent=new Date().getFullYear();drawCart();
+}
+window.renderProducts=renderProducts;
+let selectedProductImage=null,selectedLogo=null;
+$('pImage').onchange=e=>{selectedProductImage=e.target.files[0]||null;if(selectedProductImage)$('pPreview').src=URL.createObjectURL(selectedProductImage)};
+$('productForm').onsubmit=async e=>{e.preventDefault();if(!isAdmin)return msg('প্রথমে অ্যাডমিন লগইন করুন');try{
+ const id=$('editId').value,old=products.find(p=>String(p.id)===id);let image=old?.image||'';if(selectedProductImage)image=await uploadImage(selectedProductImage,'products');
+ const payload={name:$('pName').value.trim(),category_name:$('pCategory').value,price:Number($('pPrice').value),emoji:$('pEmoji').value||'📦',description:$('pDescription').value,image_url:image,active:true};
+ const result=id?await client.from('products').update(payload).eq('id',id):await client.from('products').insert(payload);if(result.error)throw result.error;
+ selectedProductImage=null;resetProductForm();await loadAdminData();msg('পণ্য অনলাইনে সংরক্ষিত হয়েছে');
+ }catch(err){msg('সংরক্ষণ হয়নি: '+err.message)}};
+window.PH={
+ addToCart(id){const p=products.find(x=>String(x.id)===String(id));if(!p)return;const item=cart.find(x=>String(x.id)===String(id));if(item)item.qty++;else cart.push({id:p.id,qty:1});saveCart();msg('কার্টে যোগ হয়েছে')},
+ edit(id){const p=products.find(x=>String(x.id)===String(id));if(!p)return;$('editId').value=p.id;$('pName').value=p.name;$('pCategory').value=p.category;$('pPrice').value=p.price;$('pEmoji').value=p.emoji;$('pDescription').value=p.description;$('pPreview').src=p.image||'';$('productFormTitle').textContent='পণ্য সম্পাদনা করুন';showTab('productsAdmin',document.querySelector('.tab'));$('productForm').scrollIntoView({behavior:'smooth'})},
+ async del(id){if(!confirm('পণ্যটি মুছবেন?'))return;const {error}=await client.from('products').update({active:false}).eq('id',id);if(error)return msg(error.message);await loadAdminData();msg('পণ্য মুছে ফেলা হয়েছে')},
+ async delCat(id){if(!id)return msg('ক্যাটাগরি আইডি পাওয়া যায়নি');if(!confirm('ক্যাটাগরি মুছবেন?'))return;const {error}=await client.from('categories').delete().eq('id',id);if(error)return msg(error.message);await loadAdminData()},
+};
+function saveCart(){localStorage.setItem('ph_cart',JSON.stringify(cart));drawCart()}
+function drawCart(){if(!$('cartCount'))return;$('cartCount').textContent=cart.reduce((s,x)=>s+x.qty,0);const lines=cart.map(x=>{const p=products.find(y=>String(y.id)===String(x.id));return p?{...p,qty:x.qty}:null}).filter(Boolean);$('cartItems').innerHTML=lines.map(p=>'<div class="orderrow"><b>'+esc2(p.name)+'</b> × '+p.qty+' — '+money(p.price*p.qty)+' <button class="danger" onclick="window.PH.removeCart(\''+String(p.id)+'\')">বাদ দিন</button></div>').join('')||'<p class="sub">কার্ট খালি।</p>';$('cartTotal').textContent='মোট: '+money(lines.reduce((s,p)=>s+p.price*p.qty,0))}
+window.PH.removeCart=id=>{cart=cart.filter(x=>String(x.id)!==String(id));saveCart();drawCart()};
+$('checkoutForm').onsubmit=async e=>{e.preventDefault();if(!client)return msg('অনলাইন অর্ডারের জন্য স্টোর সংযোগ প্রয়োজন');if(!cart.length)return msg('কার্ট খালি');const items=cart.map(x=>{const p=products.find(y=>String(y.id)===String(x.id));return p?{product_id:p.id,name:p.name,price:p.price,quantity:x.qty}:null}).filter(Boolean);const total=items.reduce((s,x)=>s+x.price*x.quantity,0);
+ const payload={customer_name:$('buyerName').value.trim(),phone:$('buyerPhone').value.trim(),address:$('buyerAddress').value.trim(),note:$('buyerNote').value.trim(),items,total,status:'pending'};
+ const {error}=await client.from('orders').insert(payload);if(error)return msg('অর্ডার পাঠানো যায়নি: '+error.message);cart=[];saveCart();e.target.reset();hideModal('cartModal');msg('অর্ডার সফলভাবে গ্রহণ করা হয়েছে! আমরা যোগাযোগ করব।')};
+$('categoryForm').onsubmit=async e=>{e.preventDefault();if(!isAdmin)return;const {error}=await client.from('categories').insert({name:$('cName').value.trim(),emoji:$('cEmoji').value||'📦'});if(error)return msg(error.message);e.target.reset();await loadAdminData();msg('ক্যাটাগরি যোগ হয়েছে')};
+$('siteLogo').onchange=e=>{selectedLogo=e.target.files[0]||null;if(selectedLogo)$('logoPreview').src=URL.createObjectURL(selectedLogo)};
+$('settingsForm').onsubmit=async e=>{e.preventDefault();if(!isAdmin)return;try{let logo=settings.logo;if(selectedLogo)logo=await uploadImage(selectedLogo,'branding');const name=$('siteName').value.trim()||'Paper House';const {error}=await client.from('site_settings').upsert({id:1,site_name:name,logo_url:logo});if(error)throw error;settings={name,logo};render();msg('সেটিংস অনলাইনে সংরক্ষিত হয়েছে')}catch(err){msg(err.message)}};
+function addOrdersTab(){if($('ordersAdmin'))return;const tabs=document.querySelector('.tabs'),b=document.createElement('button');b.className='tab';b.textContent='অর্ডার';b.onclick=()=>{showTab('ordersAdmin',b);loadOrders()};tabs.appendChild(b);const panel=document.createElement('div');panel.className='panel';panel.id='ordersAdmin';panel.innerHTML='<h3>গ্রাহকের অর্ডার</h3><div id="ordersList">লোড হচ্ছে…</div>';document.querySelector('.admin').appendChild(panel)}
+async function loadOrders(){const {data,error}=await client.from('orders').select('*').order('created_at',{ascending:false}).limit(100);if(error){$('ordersList').textContent=error.message;return}$('ordersList').innerHTML=(data||[]).map(o=>'<div class="orderrow"><b>অর্ডার #'+o.id+'</b> <span class="status">'+esc2(o.status)+'</span><p>'+esc2(o.customer_name)+' · '+esc2(o.phone)+'</p><p>'+esc2(o.address)+'</p><p>'+money(o.total)+'</p><details><summary>পণ্যের বিবরণ</summary><pre>'+esc2(JSON.stringify(o.items,null,2))+'</pre></details><select id="st_'+o.id+'"><option value="pending">নতুন</option><option value="confirmed">নিশ্চিত</option><option value="shipped">পাঠানো হয়েছে</option><option value="delivered">ডেলিভারি সম্পন্ন</option><option value="cancelled">বাতিল</option></select> <button class="secondary" onclick="window.PH.status(\''+o.id+'\')">স্ট্যাটাস আপডেট</button></div>').join('')||'এখনো কোনো অর্ডার নেই।'}
+window.PH.status=async id=>{const status=$('st_'+id).value,{error}=await client.from('orders').update({status}).eq('id',id);if(error)return msg(error.message);msg('অর্ডার আপডেট হয়েছে');loadOrders()};
+init();
+})();
