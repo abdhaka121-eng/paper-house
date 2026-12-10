@@ -8,6 +8,8 @@ create table if not exists public.orders(id bigint generated always as identity 
 insert into public.site_settings(id,site_name) values(1,'Paper House') on conflict(id) do nothing;
 insert into public.categories(name,emoji,sort_order) values ('খাতা ও নোটবুক','📒',1),('কলম ও পেন্সিল','🖊️',2),('আর্ট সামগ্রী','🎨',3),('স্কুল সামগ্রী','🎒',4),('অফিস সামগ্রী','📎',5),('অন্যান্য','✨',6) on conflict(name) do nothing;
 alter table public.admin_users enable row level security;
+drop policy if exists "admin can read own membership" on public.admin_users;
+create policy "admin can read own membership" on public.admin_users for select using(auth.uid()=user_id);
 alter table public.categories enable row level security;
 alter table public.products enable row level security;
 alter table public.site_settings enable row level security;
