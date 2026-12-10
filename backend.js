@@ -14,6 +14,12 @@ function hideModal(id){$(id).classList.remove('open')}
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>hideModal(b.dataset.close)));
 document.querySelectorAll('.modalback').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));
 $('loginOpen').onclick=()=>showModal('loginModal');
+$('customerOpen').onclick=()=>showModal('customerModal');
+function normalizePhone(v){let p=String(v||'').replace(/[\\s()-]/g,'');if(/^01[3-9]\\d{8}$/.test(p))p='+88'+p;else if(/^8801[3-9]\\d{8}$/.test(p))p='+'+p;return p}
+function customerMessage(s){$('customerAuthMessage').textContent=s}
+$('customerLoginForm').onsubmit=async e=>{e.preventDefault();if(!client)return customerMessage('ডেটাবেস সংযোগ নেই');const phone=normalizePhone($('customerLoginPhone').value);if(!/^\\+?[1-9]\\d{7,14}$/.test(phone))return customerMessage('সঠিক মোবাইল নম্বর দিন');const {error}=await client.auth.signInWithPassword({phone,password:$('customerLoginPassword').value});if(error)return customerMessage(error.message);hideModal('customerModal');msg('কাস্টমার হিসেবে লগইন সফল হয়েছে')};
+$('customerSignupForm').onsubmit=async e=>{e.preventDefault();if(!client)return customerMessage('ডেটাবেস সংযোগ নেই');const phone=normalizePhone($('customerSignupPhone').value),password=$('customerSignupPassword').value;if(!/^\\+?[1-9]\\d{7,14}$/.test(phone))return customerMessage('সঠিক মোবাইল নম্বর দিন');if(password.length<6)return customerMessage('পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে');const {data,error}=await client.auth.signUp({phone,password});if(error)return customerMessage(error.message);if(data.session){hideModal('customerModal');msg('অ্যাকাউন্ট তৈরি ও লগইন সফল হয়েছে')}else{$('customerOtpForm').classList.remove('hidden');customerMessage('আপনার নম্বরে SMS OTP পাঠানো হয়েছে। কোড লিখে নম্বর যাচাই করুন।')}};
+$('customerOtpForm').onsubmit=async e=>{e.preventDefault();const phone=normalizePhone($('customerSignupPhone').value);const {error}=await client.auth.verifyOtp({phone,token:$('customerOtp').value.trim(),type:'sms'});if(error)return customerMessage(error.message);hideModal('customerModal');msg('মোবাইল নম্বর যাচাই হয়েছে, অ্যাকাউন্ট তৈরি সম্পন্ন')};
 $('cartOpen').onclick=()=>{drawCart();showModal('cartModal')};
 $('loginForm').onsubmit=async e=>{e.preventDefault();if(!client)return;const {error}=await client.auth.signInWithPassword({email:$('loginEmail').value,password:$('loginPassword').value});if(error){$('loginError').textContent=error.message;return}hideModal('loginModal');await checkAdmin()};
 $('logoutBtn').onclick=async()=>{await client.auth.signOut();user=null;isAdmin=false;$('admin').classList.remove('logged-in');$('logoutBtn').classList.add('hidden');$('loginOpen').classList.remove('hidden');msg('লগআউট হয়েছে')};
@@ -35,7 +41,7 @@ async function checkAdmin(){
  if(!client||!user)return;
  const {data,error}=await client.from('admin_users').select('user_id').eq('user_id',user.id).maybeSingle();
  isAdmin=!!data&&!error;$('admin').classList.toggle('logged-in',isAdmin);$('logoutBtn').classList.toggle('hidden',!user);$('loginOpen').classList.toggle('hidden',!!user);
- if(user&&!isAdmin)msg('এই অ্যাকাউন্টে অ্যাডমিন অনুমতি নেই।');
+ 
  if(isAdmin){setStatus('অ্যাডমিন হিসেবে লগইন: '+user.email);await loadAdminData();loadWhatsAppSettingsForm();addOrdersTab()}
 }
 async function loadAdminData(){const {data}=await client.from('products').select('*').order('created_at',{ascending:false});if(data)products=data.map(p=>({id:p.id,name:p.name,category:p.category_name,price:Number(p.price),emoji:p.emoji||'📦',description:p.description||'',image:p.image_url||''}));const {data:c}=await client.from('categories').select('*').order('sort_order');if(c)categories=c.map(x=>({id:x.id,name:x.name,emoji:x.emoji||'📦'}));render()}
