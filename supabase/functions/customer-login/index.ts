@@ -6,8 +6,8 @@ serve(async(req)=>{
  if(req.method!=="POST")return json({error:"Invalid login"},405);
  try{
   const {phone,password}=await req.json();
-  const normalized=String(phone??"").replace(/[\\s()-]/g,"");
-  if(!/^\\+8801[3-9]\\d{8}$/.test(normalized)||typeof password!=="string"||!password)return json({error:"Invalid login"},400);
+  const normalized=String(phone??"").replace(/[\s()-]/g,"");
+  if(!/^\+8801[3-9]\d{8}$/.test(normalized)||typeof password!=="string"||!password)return json({error:"Invalid login"},400);
   const url=Deno.env.get("SUPABASE_URL")!,serviceKey=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,anonKey=Deno.env.get("SUPABASE_ANON_KEY")!;
   const lookup=await fetch(`${url}/rest/v1/customer_profiles?phone=eq.${encodeURIComponent(normalized)}&select=email&limit=1`,{headers:{apikey:serviceKey,Authorization:`Bearer ${serviceKey}`}});
   if(!lookup.ok)return json({error:"Invalid login"},401);
