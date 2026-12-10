@@ -1,5 +1,5 @@
-/* Supabase project settings. Use the Project URL and anon/public key only. NEVER put service_role key here. */
+/* Supabase project settings. Use the Project URL and publishable/anon key only. NEVER put a secret key here. */
 window.PAPER_HOUSE_CONFIG = {
-  url: "YOUR_SUPABASE_PROJECT_URL",
-  anonKey: "YOUR_SUPABASE_ANON_PUBLIC_KEY"
+  url: "https://dvbvhfofvciofkmynexe.supabase.co",
+  anonKey: "sb_publishable_ABs47Ku0keUlESbf8tUhOg_vVGx1bHv"
 };
