@@ -13,20 +13,27 @@ function showModal(id){$(id).classList.add('open')}
 function hideModal(id){$(id).classList.remove('open')}
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>hideModal(b.dataset.close)));
 document.querySelectorAll('.modalback').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));
-$('customerOpen').onclick=()=>showModal('customerModal');
-$('customerNavOpen').onclick=()=>showModal('customerModal');
+$('customerOpen').onclick=()=>{if(!user)showModal('customerModal')};
+$('customerNavOpen').onclick=()=>{if(!user)showModal('customerModal')};
+function updateCustomerUI(){
+ const loggedIn=!!user;
+ $('customerNavOpen').classList.toggle('hidden',loggedIn);
+ $('customerOpen').classList.toggle('hidden',loggedIn);
+ $('logoutBtn').classList.toggle('hidden',!loggedIn);
+ if(loggedIn){const meta=user.user_metadata||{};const displayName=meta.full_name||meta.name||user.email?.split('@')[0]||'কাস্টমার';$('customerOpen').textContent=displayName;}
+}
 function normalizePhone(v){let p=String(v||'').replace(/[\s()-]/g,'');if(/^01[3-9]\d{8}$/.test(p))p='+88'+p;else if(/^8801[3-9]\d{8}$/.test(p))p='+'+p;return p}
 function customerMessage(s){$('customerAuthMessage').textContent=s}
-$('customerLoginForm').onsubmit=async e=>{e.preventDefault();if(!client)return customerMessage('ডেটাবেস সংযোগ নেই');const identifier=$('customerLoginIdentifier').value.trim(),password=$('customerLoginPassword').value;let result;if(identifier.includes('@')){result=await client.auth.signInWithPassword({email:identifier.toLowerCase(),password})}else{const phone=normalizePhone(identifier);if(!/^\+8801[3-9]\d{8}$/.test(phone))return customerMessage('সঠিক ইমেইল অথবা বাংলাদেশি মোবাইল নম্বর দিন');try{const response=await fetch(cfg.url+'/functions/v1/customer-login',{method:'POST',headers:{'Content-Type':'application/json','apikey':cfg.anonKey,'Authorization':'Bearer '+cfg.anonKey},body:JSON.stringify({phone,password})});const payload=await response.json();if(!response.ok||!payload.access_token)return customerMessage('লগইন হয়নি। নম্বর ও পাসওয়ার্ড মিলিয়ে দেখুন।');result=await client.auth.setSession({access_token:payload.access_token,refresh_token:payload.refresh_token})}catch(err){return customerMessage('মোবাইল লগইন সার্ভার এখনো চালু হয়নি। সেটআপ সম্পন্ন করতে হবে।')}}if(result.error)return customerMessage('লগইন হয়নি। ইমেইল/নম্বর ও পাসওয়ার্ড মিলিয়ে দেখুন।');hideModal('customerModal');msg('কাস্টমার হিসেবে লগইন সফল হয়েছে')};
-$('customerSignupForm').onsubmit=async e=>{e.preventDefault();if(!client)return customerMessage('ডেটাবেস সংযোগ নেই');const phone=normalizePhone($('customerSignupPhone').value),email=$('customerSignupEmail').value.trim().toLowerCase(),name=$('customerSignupName').value.trim(),password=$('customerSignupPassword').value;if(!/^\+8801[3-9]\d{8}$/.test(phone))return customerMessage('সঠিক বাংলাদেশি মোবাইল নম্বর দিন');if(password.length<6)return customerMessage('পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে');const {data,error}=await client.auth.signUp({email,password,options:{data:{phone,full_name:name,account_type:'customer'}}});if(error)return customerMessage(error.message.includes('already registered')?'এই ইমেইল দিয়ে আগে অ্যাকাউন্ট খোলা হয়েছে। লগইন করুন।':error.message);if(data.session){hideModal('customerModal');msg('অ্যাকাউন্ট তৈরি ও লগইন সফল হয়েছে')}else{customerMessage('অ্যাকাউন্ট তৈরি হয়েছে। লগইনের আগে Supabase Email confirmation বন্ধ করতে হবে।')}};
+$('customerLoginForm').onsubmit=async e=>{e.preventDefault();if(!client)return customerMessage('ডেটাবেস সংযোগ নেই');const identifier=$('customerLoginIdentifier').value.trim(),password=$('customerLoginPassword').value;let result;if(identifier.includes('@')){result=await client.auth.signInWithPassword({email:identifier.toLowerCase(),password})}else{const phone=normalizePhone(identifier);if(!/^\+8801[3-9]\d{8}$/.test(phone))return customerMessage('সঠিক ইমেইল অথবা বাংলাদেশি মোবাইল নম্বর দিন');try{const response=await fetch(cfg.url+'/functions/v1/customer-login',{method:'POST',headers:{'Content-Type':'application/json','apikey':cfg.anonKey,'Authorization':'Bearer '+cfg.anonKey},body:JSON.stringify({phone,password})});const payload=await response.json();if(!response.ok||!payload.access_token)return customerMessage('লগইন হয়নি। নম্বর ও পাসওয়ার্ড মিলিয়ে দেখুন।');result=await client.auth.setSession({access_token:payload.access_token,refresh_token:payload.refresh_token})}catch(err){return customerMessage('মোবাইল লগইন সার্ভার এখনো চালু হয়নি। সেটআপ সম্পন্ন করতে হবে।')}}if(result.error)return customerMessage('লগইন হয়নি। ইমেইল/নম্বর ও পাসওয়ার্ড মিলিয়ে দেখুন।');hideModal('customerModal');user=result.data?.user|| (await client.auth.getUser()).data.user;updateCustomerUI();msg('কাস্টমার হিসেবে লগইন সফল হয়েছে')};
+$('customerSignupForm').onsubmit=async e=>{e.preventDefault();if(!client)return customerMessage('ডেটাবেস সংযোগ নেই');const phone=normalizePhone($('customerSignupPhone').value),email=$('customerSignupEmail').value.trim().toLowerCase(),name=$('customerSignupName').value.trim(),password=$('customerSignupPassword').value;if(!/^\+8801[3-9]\d{8}$/.test(phone))return customerMessage('সঠিক বাংলাদেশি মোবাইল নম্বর দিন');if(password.length<6)return customerMessage('পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে');const {data,error}=await client.auth.signUp({email,password,options:{data:{phone,full_name:name,account_type:'customer'}}});if(error)return customerMessage(error.message.includes('already registered')?'এই ইমেইল দিয়ে আগে অ্যাকাউন্ট খোলা হয়েছে। লগইন করুন।':error.message);if(data.session){user=data.session.user;hideModal('customerModal');updateCustomerUI();msg('অ্যাকাউন্ট তৈরি ও লগইন সফল হয়েছে')}else{customerMessage('অ্যাকাউন্ট তৈরি হয়েছে। লগইনের আগে Supabase Email confirmation বন্ধ করতে হবে।')}};
 $('cartOpen').onclick=()=>{drawCart();showModal('cartModal')};
-$('logoutBtn').onclick=async()=>{await client.auth.signOut();user=null;isAdmin=false;$('admin').classList.remove('logged-in');$('logoutBtn').classList.add('hidden');msg('লগআউট হয়েছে')};
+$('logoutBtn').onclick=async()=>{if(client)await client.auth.signOut();user=null;isAdmin=false;$('admin').classList.remove('logged-in');updateCustomerUI();msg('লগআউট হয়েছে')};
 function setStatus(s){if(statusEl())statusEl().textContent=s}
 async function init(){
  if(!cfg.url||!cfg.anonKey||cfg.url.includes('YOUR_')||!window.supabase){setStatus('ডেটাবেস কনফিগার করা হয়নি — README-এর নির্দেশনা অনুসরণ করুন।');$('admin').classList.remove('logged-in');return}
  client=window.supabase.createClient(cfg.url,cfg.anonKey);
  try{const {data,error}=await client.from('site_settings').select('*').eq('id',1).maybeSingle();if(!error&&data){settings={name:data.site_name||'Paper House',logo:data.logo_url||''};whatsappSettings={enabled:!!data.whatsapp_enabled,number:data.whatsapp_number||''};}
- await loadPublicData();const {data:s}=await client.auth.getSession();if(s.session){user=s.session.user;await checkAdmin()}setStatus('অনলাইন স্টোর সংযুক্ত ✓');client.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;setTimeout(checkAdmin,0)});
+ await loadPublicData();const {data:s}=await client.auth.getSession();if(s.session){user=s.session.user;await checkAdmin()}setStatus('অনলাইন স্টোর সংযুক্ত ✓');client.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;if(!user){isAdmin=false;$('admin').classList.remove('logged-in')}updateCustomerUI();setTimeout(checkAdmin,0)});
  }catch(e){setStatus('সংযোগ সমস্যা: '+e.message)}
 }
 async function loadPublicData(){
@@ -38,7 +45,7 @@ async function loadPublicData(){
 async function checkAdmin(){
  if(!client||!user)return;
  const {data,error}=await client.from('admin_users').select('user_id').eq('user_id',user.id).maybeSingle();
- isAdmin=!!data&&!error;$('admin').classList.toggle('logged-in',isAdmin);$('logoutBtn').classList.toggle('hidden',!isAdmin);$('customerOpen').textContent=user&&!isAdmin?'কাস্টমার অ্যাকাউন্ট সক্রিয়':'কাস্টমার লগইন / অ্যাকাউন্ট';
+ isAdmin=!!data&&!error;$('admin').classList.toggle('logged-in',isAdmin);updateCustomerUI();
  
  if(isAdmin){setStatus('অ্যাডমিন হিসেবে লগইন: '+user.email);await loadAdminData();loadWhatsAppSettingsForm();addOrdersTab()}
 }
