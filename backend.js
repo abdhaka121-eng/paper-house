@@ -4,6 +4,7 @@
 const cfg=window.PAPER_HOUSE_CONFIG||{};
 const statusEl=()=>document.getElementById('backendStatus');
 let client=null,user=null,isAdmin=false,cart=JSON.parse(localStorage.getItem('ph_cart')||'[]');
+let whatsappSettings={enabled:false,number:''};
 const $=id=>document.getElementById(id);
 const money=n=>'৳'+Number(n||0).toLocaleString('bn-BD');
 const esc2=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -20,7 +21,7 @@ function setStatus(s){if(statusEl())statusEl().textContent=s}
 async function init(){
  if(!cfg.url||!cfg.anonKey||cfg.url.includes('YOUR_')||!window.supabase){setStatus('ডেটাবেস কনফিগার করা হয়নি — README-এর নির্দেশনা অনুসরণ করুন।');$('admin').classList.remove('logged-in');return}
  client=window.supabase.createClient(cfg.url,cfg.anonKey);
- try{const {data,error}=await client.from('site_settings').select('*').eq('id',1).maybeSingle();if(!error&&data){settings={name:data.site_name||'Paper House',logo:data.logo_url||''};}
+ try{const {data,error}=await client.from('site_settings').select('*').eq('id',1).maybeSingle();if(!error&&data){settings={name:data.site_name||'Paper House',logo:data.logo_url||''};whatsappSettings={enabled:!!data.whatsapp_enabled,number:data.whatsapp_number||''};}
  await loadPublicData();const {data:s}=await client.auth.getSession();if(s.session){user=s.session.user;await checkAdmin()}setStatus('অনলাইন স্টোর সংযুক্ত ✓');client.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;setTimeout(checkAdmin,0)});
  }catch(e){setStatus('সংযোগ সমস্যা: '+e.message)}
 }
@@ -35,7 +36,7 @@ async function checkAdmin(){
  const {data,error}=await client.from('admin_users').select('user_id').eq('user_id',user.id).maybeSingle();
  isAdmin=!!data&&!error;$('admin').classList.toggle('logged-in',isAdmin);$('logoutBtn').classList.toggle('hidden',!user);$('loginOpen').classList.toggle('hidden',!!user);
  if(user&&!isAdmin)msg('এই অ্যাকাউন্টে অ্যাডমিন অনুমতি নেই।');
- if(isAdmin){setStatus('অ্যাডমিন হিসেবে লগইন: '+user.email);await loadAdminData();addOrdersTab()}
+ if(isAdmin){setStatus('অ্যাডমিন হিসেবে লগইন: '+user.email);await loadAdminData();loadWhatsAppSettingsForm();addOrdersTab()}
 }
 async function loadAdminData(){const {data}=await client.from('products').select('*').order('created_at',{ascending:false});if(data)products=data.map(p=>({id:p.id,name:p.name,category:p.category_name,price:Number(p.price),emoji:p.emoji||'📦',description:p.description||'',image:p.image_url||''}));const {data:c}=await client.from('categories').select('*').order('sort_order');if(c)categories=c.map(x=>({id:x.id,name:x.name,emoji:x.emoji||'📦'}));render()}
 async function uploadImage(file,folder){
@@ -82,6 +83,8 @@ $('checkoutForm').onsubmit=async e=>{e.preventDefault();if(!client)return msg('�
 $('categoryForm').onsubmit=async e=>{e.preventDefault();if(!isAdmin)return;const {error}=await client.from('categories').insert({name:$('cName').value.trim(),emoji:$('cEmoji').value||'📦'});if(error)return msg(error.message);e.target.reset();await loadAdminData();msg('ক্যাটাগরি যোগ হয়েছে')};
 $('siteLogo').onchange=e=>{selectedLogo=e.target.files[0]||null;if(selectedLogo)$('logoPreview').src=URL.createObjectURL(selectedLogo)};
 $('settingsForm').onsubmit=async e=>{e.preventDefault();if(!isAdmin)return;try{let logo=settings.logo;if(selectedLogo)logo=await uploadImage(selectedLogo,'branding');const name=$('siteName').value.trim()||'Paper House';const {error}=await client.from('site_settings').upsert({id:1,site_name:name,logo_url:logo});if(error)throw error;settings={name,logo};render();msg('সেটিংস অনলাইনে সংরক্ষিত হয়েছে')}catch(err){msg(err.message)}};
+function loadWhatsAppSettingsForm(){if(!$('whatsappForm'))return;$('whatsappEnabled').checked=!!whatsappSettings.enabled;$('whatsappNumber').value=whatsappSettings.number||''}
+$('whatsappForm').onsubmit=async e=>{e.preventDefault();if(!isAdmin)return msg('প্রথমে অ্যাডমিন লগইন করুন');const number=$('whatsappNumber').value.trim();if(number&&!/^\+?[0-9\s()-]{8,20}$/.test(number))return msg('সঠিক WhatsApp নম্বর লিখুন');const enabled=$('whatsappEnabled').checked;const {error}=await client.from('site_settings').update({whatsapp_enabled:enabled,whatsapp_number:number}).eq('id',1);if(error)return msg('সংরক্ষণ হয়নি: '+error.message);whatsappSettings={enabled,number};msg('WhatsApp সেটিংস সংরক্ষণ হয়েছে')};
 function addOrdersTab(){if($('ordersAdmin'))return;const tabs=document.querySelector('.tabs'),b=document.createElement('button');b.className='tab';b.textContent='অর্ডার';b.onclick=()=>{showTab('ordersAdmin',b);loadOrders()};tabs.appendChild(b);const panel=document.createElement('div');panel.className='panel';panel.id='ordersAdmin';panel.innerHTML='<h3>গ্রাহকের অর্ডার</h3><div id="ordersList">লোড হচ্ছে…</div>';document.querySelector('.admin').appendChild(panel)}
 async function loadOrders(){const {data,error}=await client.from('orders').select('*').order('created_at',{ascending:false}).limit(100);if(error){$('ordersList').textContent=error.message;return}$('ordersList').innerHTML=(data||[]).map(o=>'<div class="orderrow"><b>অর্ডার #'+o.id+'</b> <span class="status">'+esc2(o.status)+'</span><p>'+esc2(o.customer_name)+' · '+esc2(o.phone)+'</p><p>'+esc2(o.address)+'</p><p>'+money(o.total)+'</p><details><summary>পণ্যের বিবরণ</summary><pre>'+esc2(JSON.stringify(o.items,null,2))+'</pre></details><select id="st_'+o.id+'"><option value="pending">নতুন</option><option value="confirmed">নিশ্চিত</option><option value="shipped">পাঠানো হয়েছে</option><option value="delivered">ডেলিভারি সম্পন্ন</option><option value="cancelled">বাতিল</option></select> <button class="secondary" onclick="window.PH.status(\''+o.id+'\')">স্ট্যাটাস আপডেট</button></div>').join('')||'এখনো কোনো অর্ডার নেই।'}
 window.PH.status=async id=>{const status=$('st_'+id).value,{error}=await client.from('orders').update({status}).eq('id',id);if(error)return msg(error.message);msg('অর্ডার আপডেট হয়েছে');loadOrders()};
