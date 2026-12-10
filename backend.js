@@ -71,7 +71,7 @@ $('productForm').onsubmit=async e=>{e.preventDefault();if(!isAdmin)return msg('�
 window.PH={
  addToCart(id){const p=products.find(x=>String(x.id)===String(id));if(!p)return;const item=cart.find(x=>String(x.id)===String(id));if(item)item.qty++;else cart.push({id:p.id,qty:1});saveCart();msg('কার্টে যোগ হয়েছে')},
  edit(id){const p=products.find(x=>String(x.id)===String(id));if(!p)return;$('editId').value=p.id;$('pName').value=p.name;$('pCategory').value=p.category;$('pPrice').value=p.price;$('pEmoji').value=p.emoji;$('pDescription').value=p.description;$('pPreview').src=p.image||'';$('productFormTitle').textContent='পণ্য সম্পাদনা করুন';showTab('productsAdmin',document.querySelector('.tab'));$('productForm').scrollIntoView({behavior:'smooth'})},
- async del(id){if(!confirm('পণ্যটি মুছবেন?'))return;const {error}=await client.from('products').update({active:false}).eq('id',id);if(error)return msg(error.message);await loadAdminData();msg('পণ্য মুছে ফেলা হয়েছে')},
+ async del(id){if(!confirm('পণ্যটি মুছবেন?'))return;const {error}=await client.from('products').delete().eq('id',id);if(error)return msg(error.message);await loadAdminData();msg('পণ্য মুছে ফেলা হয়েছে')},
  async delCat(id){if(!id)return msg('ক্যাটাগরি আইডি পাওয়া যায়নি');if(!confirm('ক্যাটাগরি মুছবেন?'))return;const {error}=await client.from('categories').delete().eq('id',id);if(error)return msg(error.message);await loadAdminData()},
 };
 function saveCart(){localStorage.setItem('ph_cart',JSON.stringify(cart));drawCart()}
