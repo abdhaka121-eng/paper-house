@@ -40,7 +40,7 @@ async function loadPublicData(){
 async function checkAdmin(){
  if(!client||!user)return;
  const {data,error}=await client.from('admin_users').select('user_id').eq('user_id',user.id).maybeSingle();
- isAdmin=!!data&&!error;$('admin').classList.toggle('logged-in',isAdmin);$('logoutBtn').classList.toggle('hidden',!user);$('loginOpen').classList.toggle('hidden',!!user);
+ isAdmin=!!data&&!error;$('admin').classList.toggle('logged-in',isAdmin);$('logoutBtn').classList.toggle('hidden',!user);$('loginOpen').classList.toggle('hidden',isAdmin);$('customerOpen').textContent=user&&!isAdmin?'কাস্টমার অ্যাকাউন্ট সক্রিয়':'কাস্টমার লগইন / অ্যাকাউন্ট';
  
  if(isAdmin){setStatus('অ্যাডমিন হিসেবে লগইন: '+user.email);await loadAdminData();loadWhatsAppSettingsForm();addOrdersTab()}
 }
