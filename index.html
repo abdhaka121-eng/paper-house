@@ -106,18 +106,31 @@
 <style>
 #admin{display:none}#admin.logged-in{display:block}.authbar{max-width:1250px;width:90%;margin:22px auto;padding:16px 20px;background:#fff;border:1px solid var(--line);border-radius:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.modalback{position:fixed;inset:0;background:#171126a8;z-index:50;display:none;align-items:center;justify-content:center;padding:16px}.modalback.open{display:flex}.modal{background:white;border-radius:22px;padding:24px;width:min(520px,100%);max-height:90vh;overflow:auto}.modal h2{margin-top:0}.modal .field{margin:12px 0}.cartfloat{position:fixed;right:18px;bottom:18px;z-index:15;border-radius:30px;padding:14px 19px;background:#6c45d9;color:#fff;font-weight:800;box-shadow:0 6px 25px #33204b44}.orderrow{border:1px solid var(--line);border-radius:14px;padding:13px;margin:10px 0}.status{padding:5px 9px;border-radius:20px;background:#fff0c9;font-size:12px;font-weight:800}
 </style>
+
+<style>
+/* Clean, elegant Paper House title banner */
+.paper-brand-banner{width:100%;padding:25px 5% 18px;background:#fbf9ff;text-align:center}
+.paper-brand-card{position:relative;max-width:1120px;min-height:150px;margin:0 auto;padding:27px 18px 23px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;overflow:hidden;border:1px solid #e8def8;border-radius:25px;background:linear-gradient(135deg,#fff 0%,#fcf8ff 55%,#f4fbff 100%);box-shadow:0 10px 30px rgba(72,48,120,.09),inset 0 1px 0 #fff}
+.paper-brand-accent{display:flex;gap:7px;margin-bottom:3px}
+.paper-brand-accent span{width:24px;height:5px;border-radius:10px}
+.paper-brand-accent span:nth-child(1){background:#ff6b9e}.paper-brand-accent span:nth-child(2){background:#ffc94f}.paper-brand-accent span:nth-child(3){background:#54cbb0}
+.paper-brand-card .showcase-title{display:flex;align-items:center;justify-content:center;gap:12px;font-size:clamp(30px,5vw,46px);font-weight:950;letter-spacing:-1.2px;color:#30204f;line-height:1.15}
+.paper-brand-card .showcase-title .brandmark{width:44px;height:44px;font-size:24px;flex:none}
+.paper-brand-card .showcase-title img{width:44px;height:44px;object-fit:contain;border-radius:10px}
+.paper-brand-card p{margin:3px 0 0;color:#716783;font-size:clamp(14px,2vw,17px);font-weight:650}
+.paper-brand-underline{width:74px;height:4px;margin-top:7px;border-radius:10px;background:linear-gradient(90deg,#ff6b9e,#ffc94f,#54cbb0,#8b70e8)}
+@media(max-width:560px){.paper-brand-banner{padding:15px 4% 12px}.paper-brand-card{min-height:130px;padding:21px 12px;border-radius:19px}.paper-brand-card .showcase-title{font-size:32px;gap:9px}.paper-brand-card .showcase-title .brandmark,.paper-brand-card .showcase-title img{width:36px;height:36px}.paper-brand-card p{font-size:14px}}
+</style>
+
 </head>
 <body>
-<section class="color-showcase" aria-label="Paper House colorful flow">
-  <div class="flow-box" aria-hidden="true">
-    <span class="flow-stream stream-a"></span><span class="flow-stream stream-b"></span>
-    <span class="flow-stream stream-c"></span><span class="flow-stream stream-d"></span>
-    <span class="flow-stream stream-e"></span>
-    <span class="flow-orb orb-one"></span><span class="flow-orb orb-two"></span><span class="flow-orb orb-three"></span>
-    <span class="flow-inlet"></span><span class="flow-outlet"></span>
+<section class="paper-brand-banner" aria-label="Paper House">
+  <div class="paper-brand-card">
+    <div class="paper-brand-accent" aria-hidden="true"><span></span><span></span><span></span></div>
+    <div class="showcase-title"><span id="brandIcon" class="brandmark">✏️</span><img id="brandLogo" class="hidden" alt="লোগো"><span id="brandName">Paper House</span></div>
+    <p>আপনার প্রতিদিনের রঙিন স্টেশনারি সঙ্গী</p>
+    <div class="paper-brand-underline" aria-hidden="true"></div>
   </div>
-  <div class="showcase-title"><span id="brandIcon" class="brandmark">✏️</span><img id="brandLogo" class="hidden" alt="লোগো"><span id="brandName">Paper House</span></div>
-  <p>আপনার প্রতিদিনের রঙিন স্টেশনারি সঙ্গী</p>
 </section>
 <header class="nav"><div class="top-note">🎉 আপনার পছন্দের স্টেশনারি এখন এক জায়গায়</div><nav class="navlinks"><a href="#home">হোম</a><a href="#categories">ক্যাটাগরি</a><a href="#products">পণ্যসমূহ</a><button class="pill" type="button" id="customerNavOpen" onclick="document.getElementById('customerModal').classList.add('open')">কাস্টমার লগইন</button></nav></header>
 <main id="home"><section class="hero"><div><div class="eyebrow moving-brandline"><span>YOUR IDEAS, OUR PAPER ✨</span></div><h1>সাদা কাগজেই শুরু হোক নতুন সব স্বপ্নের আঁকিবুঁকি!</h1><p>মসৃণ কাগজ ও প্রয়োজনীয় সব স্টেশনারি আপনার সৃজনশীলতার সব উপকরণ এখন এক ঠিকানায়।</p><a class="cta" href="#products">পণ্য দেখুন →</a></div><div class="heroart">📚✏️🎨</div></section>
