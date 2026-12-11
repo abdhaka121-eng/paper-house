@@ -508,6 +508,97 @@
 }
 </style>
 
+<style id="paper-house-paper-production-v4">
+/* 3D paper manufacturing line: no factory building, active paper movement */
+.factory-art{
+ position:relative!important;overflow:hidden!important;isolation:isolate!important;
+ background:radial-gradient(ellipse at 50% 45%,#7659d5 0%,#3d2b91 48%,#171943 100%)!important;
+ border:2px solid #ffffffaa!important;box-shadow:inset 0 0 60px #ff9bd044,0 22px 45px #21164d55!important;
+}
+.factory-art:before{opacity:.85!important}
+.factory-art:after{opacity:.72!important}
+.factory-halo{width:370px!important;height:270px!important;background:radial-gradient(ellipse,#ffe9a9aa 0%,#ff9ed455 43%,transparent 73%)!important;animation:factoryHaloPulse 3s ease-in-out infinite!important}
+.paper-production-scene{position:absolute;inset:0;z-index:4;perspective:900px}
+.production-frame{
+ position:absolute;left:25%;top:47px;width:51%;height:150px;border:4px solid #fff9;border-radius:18px 18px 10px 10px;
+ background:linear-gradient(145deg,#77e0d1 0%,#388cc3 42%,#5545a0 100%);
+ box-shadow:0 18px 30px #090d3b88,inset 0 5px 12px #ffffff66;transform:rotateY(-9deg);
+ animation:machinePulse 4s ease-in-out infinite;
+}
+.machine-top{position:absolute;left:-9px;right:-9px;top:-17px;height:28px;border:3px solid #fff;border-radius:10px;background:linear-gradient(90deg,#ffe58b,#ff9e77 50%,#ffda83);box-shadow:0 6px 12px #140d4e88}
+.machine-brand{position:absolute;left:0;right:0;top:4px;text-align:center;font-size:11px;font-weight:1000;letter-spacing:2px;color:#4d347e;text-shadow:0 1px #fff}
+.machine-light{position:absolute;left:12px;top:7px;width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 10px #fff;animation:machineBlink .8s infinite alternate}
+.machine-light.light-two{left:auto;right:12px;background:#9effd9;animation-delay:.4s}
+.machine-face{position:absolute;inset:18px 13px 12px;border-radius:10px;background:linear-gradient(145deg,#354d91,#27346d);box-shadow:inset 0 5px 12px #101842}
+.control-screen{position:absolute;left:10px;top:11px;width:38px;height:25px;border:3px solid #d6f8ff;border-radius:5px;background:#62e1dc;box-shadow:0 0 12px #75fff2}
+.control-screen i{display:inline-block;width:4px;height:12px;margin:5px 2px;background:#fff;border-radius:3px}
+.roller-chamber{position:absolute;left:25%;right:8%;top:8px;height:78px;border:4px solid #a8eaff;border-radius:9px;background:linear-gradient(180deg,#17285b,#4554a1);overflow:hidden;box-shadow:inset 0 0 15px #080f36}
+.roller{position:absolute;left:5%;right:5%;height:20px;border-radius:12px;background:repeating-linear-gradient(90deg,#fff 0 7px,#a8d6ed 8px 12px);border:3px solid #fff;box-shadow:0 4px 8px #080d35}
+.roller-back{top:7px;animation:rollerSpin 1.1s linear infinite}
+.roller-front{bottom:7px;background:repeating-linear-gradient(90deg,#ffdf89 0 7px,#f69b9e 8px 12px);animation:rollerSpin 1.1s linear infinite reverse}
+.paper-web{position:absolute;left:8%;right:8%;top:29px;height:17px;background:linear-gradient(180deg,#fff,#dcecff);border:1px solid #fff;box-shadow:0 0 12px #fff;animation:webFeed 1.4s linear infinite}
+.machine-panel{position:absolute;left:12px;right:12px;bottom:5px;height:9px;display:flex;gap:8px}
+.machine-panel span{height:5px;flex:1;border-radius:5px;background:#ffdb85;box-shadow:0 0 7px #ffe9a1}
+.machine-leg{position:absolute;bottom:-18px;width:13px;height:19px;background:linear-gradient(90deg,#b9dff1,#5267a9);border-radius:0 0 4px 4px}
+.leg-left{left:20px}.leg-right{right:20px}
+.paper-feed-roll,.paper-output-roll{position:absolute;z-index:5;top:105px;width:37px;height:85px;border:4px solid #fff;border-radius:22px;background:repeating-linear-gradient(90deg,#fff 0 5px,#b9d9ef 6px 9px);box-shadow:0 10px 18px #090b3c88}
+.paper-feed-roll{left:12%;transform:rotate(-15deg);animation:rollBob 3s ease-in-out infinite}
+.paper-output-roll{right:10%;top:120px;height:68px;background:repeating-linear-gradient(90deg,#ffe7a0 0 5px,#f49db4 6px 9px);animation:rollBob 3.4s ease-in-out infinite reverse}
+.paper-feed-roll i,.paper-output-roll i{position:absolute;left:7px;top:24px;width:16px;height:16px;border:4px solid #f7d5ff;border-radius:50%;background:#54459a}
+.paper-cutting-unit{position:absolute;z-index:6;left:60%;top:181px;width:48px;height:43px;border:3px solid #fff;border-radius:8px;background:linear-gradient(135deg,#ffcf7b,#e66c9b);box-shadow:0 8px 14px #0b0d3e77}
+.cutter-top{position:absolute;left:-5px;right:-5px;top:-9px;height:12px;border:2px solid #fff;border-radius:5px;background:#ffe9a4}
+.cutter-blade{position:absolute;left:21px;top:7px;width:5px;height:28px;background:linear-gradient(#fff,#79dce8);box-shadow:0 0 8px #fff;animation:cutMove 1s ease-in-out infinite alternate}
+.production-belt{position:absolute;z-index:5;left:8%;right:7%;bottom:17px;height:37px;border:3px solid #fff;border-radius:10px;background:linear-gradient(180deg,#ffcb7b,#f07b9d 48%,#6654b4);box-shadow:0 12px 17px #0a0c3d88;transform:skewY(-4deg)}
+.belt-track{position:absolute;inset:5px 4px 7px;border-radius:5px;background:repeating-linear-gradient(90deg,#293b75 0 17px,#92a9dd 18px 22px);background-size:40px 100%;animation:beltMove .42s linear infinite}
+.belt-wheel{position:absolute;left:9%;bottom:-10px;width:18px;height:18px;border:3px solid #d7f5ff;border-radius:50%;background:#39427f;animation:gearSpin .8s linear infinite}
+.belt-wheel.wheel-two{left:auto;right:9%}
+.fresh-paper{position:absolute;z-index:3;top:-18px;width:43px;height:28px;border:2px solid #fff;border-radius:3px;background:linear-gradient(135deg,#fff,#c9e9ff);box-shadow:0 3px 7px #10134b77}
+.paper-one{left:34%;animation:paperOnBelt 2.2s linear infinite}
+.paper-two{left:68%;animation:paperOnBelt 2.2s linear -1.1s infinite}
+.paper-stack{position:absolute;z-index:6;right:17%;bottom:49px;width:55px;height:22px;transform:skewY(-5deg)}
+.paper-stack i{position:absolute;left:0;right:0;height:8px;border:1px solid #d4e6ff;border-radius:2px;background:#fff;box-shadow:0 2px 4px #16134866}
+.paper-stack i:nth-child(1){top:0}.paper-stack i:nth-child(2){top:5px;background:#fff1bd}.paper-stack i:nth-child(3){top:10px;background:#d7f8f1}.paper-stack i:nth-child(4){top:15px;background:#fff}
+.factory-sheet,.paper-flight{display:block!important;position:absolute!important;z-index:9!important;width:43px!important;height:56px!important;border:2px solid #fff!important;border-radius:3px!important;background:linear-gradient(145deg,#fff 0%,#dff4ff 70%,#a8d8fa 100%)!important;box-shadow:0 10px 18px #070b3b77!important;clip-path:none!important;will-change:transform,opacity}
+.factory-sheet:after{content:""!important;position:absolute!important;right:0!important;top:0!important;border-style:solid!important;border-width:0 0 13px 13px!important;border-color:transparent transparent #ffc96b transparent!important}
+.sheet-one{left:12%!important;top:18px!important;animation:paperLaunchA 3.4s ease-in-out infinite!important}
+.sheet-two{right:10%!important;top:30px!important;animation:paperLaunchB 4s ease-in-out -1.4s infinite!important}
+.sheet-three{right:33%!important;top:8px!important;width:34px!important;height:44px!important;animation:paperLaunchC 3.6s ease-in-out -2.2s infinite!important}
+.paper-flight{width:49px!important;height:38px!important;clip-path:polygon(0 0,100% 18%,65% 100%,42% 55%)!important}
+.flight-one{left:4%!important;top:37%!important;animation:paperLaunchA 3.1s ease-in-out -.5s infinite!important}
+.flight-two{right:4%!important;top:30%!important;animation:paperLaunchB 3.6s ease-in-out -1.8s infinite!important}
+.flight-three{left:47%!important;top:3%!important;animation:paperLaunchC 3.3s ease-in-out -2.5s infinite!important}
+.flight-four{right:35%!important;top:9%!important;animation:paperLaunchA 4s ease-in-out -2.8s infinite!important}
+.flight-five{left:27%!important;top:47%!important;animation:paperLaunchB 3.5s ease-in-out -1.2s infinite!important;background:linear-gradient(145deg,#fff7bd,#ffd7e8)!important}
+.flight-six{right:23%!important;top:48%!important;animation:paperLaunchC 3.8s ease-in-out -2s infinite!important;background:linear-gradient(145deg,#dffff7,#b8eaff)!important}
+.factory-spark{z-index:10!important;animation:sparkBurst 1.3s ease-in-out infinite!important}
+@keyframes machinePulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
+@keyframes machineBlink{to{opacity:.25;box-shadow:0 0 2px #fff}}
+@keyframes rollerSpin{to{background-position:48px 0}}
+@keyframes webFeed{0%{transform:translateY(-13px)}100%{transform:translateY(14px)}}
+@keyframes rollBob{0%,100%{translate:0 0}50%{translate:0 -7px}}
+@keyframes cutMove{to{transform:translateY(8px)}}
+@keyframes paperOnBelt{0%{transform:translateX(-55px) rotate(-7deg);opacity:.25}15%,85%{opacity:1}100%{transform:translateX(125px) rotate(8deg);opacity:.1}}
+@keyframes paperLaunchA{0%{transform:translate3d(-30px,65px,0) rotate(-35deg) scale(.55);opacity:0}18%{opacity:1}72%{opacity:1}100%{transform:translate3d(75px,-105px,35px) rotate(48deg) scale(1.1);opacity:0}}
+@keyframes paperLaunchB{0%{transform:translate3d(35px,80px,0) rotate(30deg) scale(.65);opacity:0}20%{opacity:1}75%{opacity:1}100%{transform:translate3d(-85px,-95px,25px) rotate(-45deg) scale(1.08);opacity:0}}
+@keyframes paperLaunchC{0%{transform:translate3d(0,75px,0) rotate(-15deg) scale(.6);opacity:0}15%{opacity:1}78%{opacity:1}100%{transform:translate3d(45px,-125px,30px) rotate(55deg) scale(1.15);opacity:0}}
+@media(max-width:560px){
+ .factory-art{height:275px!important;min-height:275px!important}
+ .production-frame{left:23%!important;top:48px!important;width:57%!important;height:133px!important}
+ .machine-brand{font-size:9px}
+ .roller-chamber{height:65px}
+ .paper-feed-roll{left:7%!important;top:112px!important;width:29px;height:69px}
+ .paper-output-roll{right:5%!important;top:127px!important;width:29px;height:59px}
+ .paper-cutting-unit{left:59%!important;top:165px!important;scale:.85}
+ .production-belt{left:5%!important;right:5%!important;bottom:15px!important}
+ .paper-stack{right:12%!important;bottom:46px!important;scale:.85}
+ .factory-sheet{width:35px!important;height:46px!important}
+ .paper-flight{width:36px!important;height:29px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .paper-production-scene *,.factory-sheet,.paper-flight,.factory-spark{animation-duration:3.5s!important;animation-iteration-count:infinite!important}
+}
+</style>
+
 </head>
 <body>
 <section class="paper-brand-banner" aria-label="Paper House">
@@ -524,14 +615,26 @@
 <header class="nav"><div class="top-note">🎉 আপনার পছন্দের স্টেশনারি এখন এক জায়গায়</div><nav class="navlinks"><a href="#home">হোম</a><a href="#categories">ক্যাটাগরি</a><a href="#products">পণ্যসমূহ</a><button class="pill" type="button" id="customerNavOpen" onclick="document.getElementById('customerModal').classList.add('open')">কাস্টমার লগইন</button></nav></header>
 <main id="home"><section class="hero paper-world-hero"><div class="hero-copy"><div class="eyebrow moving-brandline"><span>YOUR IDEAS, OUR PAPER ✨</span></div><h1>সাদা কাগজেই শুরু হোক নতুন সব স্বপ্নের আঁকিবুঁকি!</h1><p>স্কুল-কলেজের পরীক্ষার খাতা, A4 অফসেট পেপার ও মানসম্মত কাগজের নির্ভরযোগ্য ঠিকানা—Paper House।</p><a class="cta" href="#products">পণ্য দেখুন →</a></div><div class="heroart paper-products-art factory-art" aria-label="3D কাগজ তৈরির কারখানা">
 <div class="factory-halo"></div>
-<div class="factory-building"><div class="factory-roof"></div><div class="factory-sign">PAPER HOUSE <span>✦</span></div><div class="factory-window window-one"></div><div class="factory-window window-two"></div><div class="factory-window window-three"></div><div class="factory-door"></div><div class="factory-chimney"><i></i></div></div>
-<div class="factory-roll roll-one"></div><div class="factory-roll roll-two"></div>
-<div class="factory-gear gear-left" aria-hidden="true"></div><div class="factory-gear gear-right" aria-hidden="true"></div><div class="factory-machine-wheel" aria-hidden="true"></div>
-<div class="factory-conveyor"><div class="conveyor-belt"></div><i></i><i></i><i></i><div class="conveyor-paper"></div></div>
+<div class="paper-production-scene" aria-hidden="true">
+  <div class="production-frame">
+    <div class="machine-top"><span class="machine-brand">PAPER HOUSE</span><span class="machine-light"></span><span class="machine-light light-two"></span></div>
+    <div class="machine-face">
+      <div class="control-screen"><i></i><i></i><i></i></div>
+      <div class="roller-chamber"><div class="roller roller-back"></div><div class="roller roller-front"></div><div class="paper-web"></div></div>
+      <div class="machine-panel"><span></span><span></span><span></span></div>
+    </div>
+    <div class="machine-leg leg-left"></div><div class="machine-leg leg-right"></div>
+  </div>
+  <div class="paper-feed-roll"><i></i></div>
+  <div class="paper-output-roll"><i></i></div>
+  <div class="paper-cutting-unit"><div class="cutter-top"></div><div class="cutter-blade"></div></div>
+  <div class="production-belt"><div class="belt-track"></div><div class="belt-wheel"></div><div class="belt-wheel wheel-two"></div><div class="fresh-paper paper-one"></div><div class="fresh-paper paper-two"></div></div>
+  <div class="paper-stack"><i></i><i></i><i></i><i></i></div>
+</div>
 <div class="factory-sheet sheet-one"></div><div class="factory-sheet sheet-two"></div><div class="factory-sheet sheet-three"></div>
 <div class="paper-flight flight-one"></div><div class="paper-flight flight-two"></div><div class="paper-flight flight-three"></div><div class="paper-flight flight-four"></div>
-<div class="factory-spark spark-one">✦</div><div class="factory-spark spark-two">✧</div>
-</div></section>
+<div class="paper-flight flight-five"></div><div class="paper-flight flight-six"></div>
+<div class="factory-spark spark-one">✦</div><div class="factory-spark spark-two">✧</div></div></section>
 <section class="section" id="categories"><div class="sectionhead"><div><h2>ক্যাটাগরি ঘুরে দেখুন 🌈</h2><p class="sub">আপনার প্রয়োজনীয় পণ্যটি খুঁজে নিন</p></div></div><div class="categories" id="categoryGrid"></div></section>
 <section class="section" id="products"><div class="sectionhead"><div><h2>আমাদের পণ্যসমূহ 🛍️</h2><p class="sub">পছন্দের পণ্য বেছে নিন</p></div></div><div class="toolbar"><input id="search" placeholder="পণ্যের নাম লিখে খুঁজুন..." oninput="renderProducts()"><select id="filter" onchange="renderProducts()"><option value="">সব ক্যাটাগরি</option></select></div><div class="products" id="productGrid"></div></section></main>
 <section class="adminwrap" id="admin"><div class="admin"><div class="adminhead"><div><h2>⚙️ অ্যাডমিন ড্যাশবোর্ড</h2><p class="sub">ওয়েবসাইট ও পণ্য নিজের মতো সাজান</p></div><span class="tag">ADMIN PANEL</span></div><div class="tabs"><button class="tab active" onclick="showTab('productsAdmin',this)">পণ্য ম্যানেজ</button><button class="tab" onclick="showTab('categoriesAdmin',this)">ক্যাটাগরি</button><button class="tab" onclick="showTab('settingsAdmin',this)">সাইট সেটিংস</button><button class="tab" onclick="showTab('whatsappAdmin',this)">WhatsApp সেটিংস</button></div>
