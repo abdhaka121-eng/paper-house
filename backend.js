@@ -85,20 +85,39 @@ async function uploadImage(file,folder){
 }
 function unitFor(category){const c=categories.find(x=>x.name===category);return String(category||'').includes('কাগজ')?'রিম':(c?.unit||'পিস')}
 function renderProducts(){
- const q=$('search').value.toLowerCase(),cat=$('filter').value;
- const arr=products.filter(p=>(p.name+' '+p.description).toLowerCase().includes(q)&&(!cat||p.category===cat));
- $('productGrid').innerHTML=arr.map(p=>'<article class="product" role="button" tabindex="0" onclick="window.PH.showDetail(\''+String(p.id)+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();window.PH.showDetail(\''+String(p.id)+'\')}"><div class="photo">'+(p.image?'<img src="'+esc2(p.image)+'" alt="'+esc2(p.name)+'" loading="lazy">':esc2(p.emoji))+'</div><div class="pbody"><span class="tag">'+esc2(p.category)+'</span><h3>'+esc2(p.name)+'</h3><div class="productfoot"><span class="sub">স্টক: '+Number(p.stock||0).toLocaleString('bn-BD')+' '+esc2(unitFor(p.category))+'</span><span class="price">বিস্তারিত দেখুন →</span></div></div></article>').join('')||'<div class="empty">এই মুহূর্তে কোনো পণ্য পাওয়া যায়নি।</div>';
+ const q=String($('search').value||'').toLocaleLowerCase(),cat=String($('filter').value||'').trim();
+ const arr=products.filter(p=>(String(p.name||'')+' '+String(p.description||'')).toLocaleLowerCase().includes(q)&&(!cat||String(p.category||'').trim()===cat));
+ $('productGrid').innerHTML=arr.map(p=>'<article class="product" role="button" tabindex="0" data-product-id="'+esc2(String(p.id))+'"><div class="photo">'+(p.image?'<img src="'+esc2(p.image)+'" alt="'+esc2(p.name)+'" loading="lazy">':esc2(p.emoji||'📦'))+'</div><div class="pbody"><span class="tag">'+esc2(p.category||'অন্যান্য')+'</span><h3>'+esc2(p.name)+'</h3><div class="productfoot"><span class="sub">স্টক: '+Number(p.stock||0).toLocaleString('bn-BD')+' '+esc2(unitFor(p.category))+'</span><span class="price">বিস্তারিত দেখুন →</span></div></div></article>').join('')||'<div class="empty">এই মুহূর্তে কোনো পণ্য পাওয়া যায়নি।</div>';
+ $('productGrid').querySelectorAll('[data-product-id]').forEach(card=>{
+  const open=()=>window.PH.showDetail(card.getAttribute('data-product-id'));
+  card.addEventListener('click',open);
+  card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}});
+ });
 }
 function render(){
  $('brandName').textContent=settings.name;$('footerName').textContent=settings.name;document.title=settings.name+' — রঙিন স্টেশনারি শপ';
  const logo=$('brandLogo'),icon=$('brandIcon');if(settings.logo){logo.src=settings.logo;logo.classList.remove('hidden');icon.classList.add('hidden')}else{logo.classList.add('hidden');icon.classList.remove('hidden')}
- $('categoryGrid').innerHTML=categories.map(c=>'<div class="cat" onclick="chooseCategory(\''+esc2(c.name).replace(/'/g,"\'")+'\')"><span>'+esc2(c.emoji)+'</span>'+esc2(c.name)+'</div>').join('');
- const f=$('filter'),old=f.value;f.innerHTML='<option value="">সব ক্যাটাগরি</option>'+categories.map(c=>'<option>'+esc2(c.name)+'</option>').join('');f.value=old;renderProducts();
- $('pCategory').innerHTML=categories.map(c=>'<option>'+esc2(c.name)+'</option>').join('');
+ $('categoryGrid').innerHTML=categories.map(c=>'<div class="cat" role="button" tabindex="0" data-category="'+esc2(String(c.name||''))+'"><span>'+esc2(c.emoji||'📦')+'</span>'+esc2(c.name||'')+'</div>').join('');
+ $('categoryGrid').querySelectorAll('[data-category]').forEach(card=>{
+  const choose=()=>window.chooseCategory(card.getAttribute('data-category'));
+  card.addEventListener('click',choose);
+  card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose()}});
+ });
+ const f=$('filter'),old=String(f.value||'');
+ f.innerHTML='<option value="">সব ক্যাটাগরি</option>'+categories.map(c=>'<option value="'+esc2(String(c.name||''))+'">'+esc2(c.name||'')+'</option>').join('');
+ f.value=categories.some(c=>String(c.name||'')===old)?old:'';
+ renderProducts();
+ $('pCategory').innerHTML=categories.map(c=>'<option value="'+esc2(String(c.name||''))+'">'+esc2(c.name||'')+'</option>').join('');
  if(isAdmin){$('adminProducts').innerHTML=products.map(p=>'<tr><td>'+(p.image?'<img class="smallimg" src="'+esc2(p.image)+'">':esc2(p.emoji))+'</td><td>'+esc2(p.name)+'</td><td>'+esc2(p.category)+'</td><td>'+money(p.price)+'</td><td>'+Number(p.stock||0).toLocaleString('bn-BD')+' '+esc2(unitFor(p.category))+'</td><td><button class="secondary" onclick="window.PH.edit(\''+String(p.id)+'\')">এডিট</button> <button class="danger" onclick="window.PH.del(\''+String(p.id)+'\')">মুছুন</button></td></tr>').join('')||'<tr><td colspan="6">কোনো পণ্য নেই</td></tr>';
  $('adminCategories').innerHTML=categories.map(c=>'<p>'+esc2(c.emoji)+' '+esc2(c.name)+' — '+esc2(c.unit||'পিস')+' <button class="danger" onclick="window.PH.delCat(\''+String(c.id||'')+'\')">মুছুন</button></p>').join('')}
  $('year').textContent=new Date().getFullYear();drawCart();
 }
+window.chooseCategory=function(category){
+ const name=String(category||'').trim(),filter=$('filter');
+ filter.value=Array.from(filter.options).some(o=>o.value===name)?name:'';
+ renderProducts();
+ $('products').scrollIntoView({behavior:'smooth',block:'start'});
+};
 window.renderProducts=renderProducts;
 let selectedProductImage=null,selectedLogo=null;
 $('pImage').onchange=e=>{selectedProductImage=e.target.files[0]||null;if(selectedProductImage)$('pPreview').src=URL.createObjectURL(selectedProductImage)};
