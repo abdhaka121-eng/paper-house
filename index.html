@@ -32,6 +32,40 @@
 @media(max-width:560px){.color-showcase{padding:14px 4% 12px}.flow-box{height:62px;border-radius:15px}.flow-stream{transform-origin:center}.stream-a{top:7px}.stream-b{top:18px}.stream-c{top:29px}.stream-d{top:41px}.stream-e{top:53px}.showcase-title{font-size:34px}.showcase-title .brandmark,.showcase-title img{width:36px;height:36px}.top-note{display:none}}
 @media(prefers-reduced-motion:reduce){.flow-stream,.flow-orb{animation:none}}
 
+
+/* Animated, colorful Paper House hero headline */
+.hero .moving-brandline{
+  display:block;
+  width:max-content;
+  max-width:100%;
+  overflow:visible;
+  margin:0 0 15px;
+  font-size:clamp(23px,3.2vw,38px);
+  font-weight:1000;
+  line-height:1.25;
+  letter-spacing:.2px;
+  white-space:nowrap;
+  color:#6c45d9;
+}
+.hero .moving-brandline span{
+  display:inline-block;
+  padding-right:8px;
+  background:linear-gradient(90deg,#ff3d8b,#ff9e27,#e7c52b,#24bfa1,#3288ff,#a34de0,#ff3d8b);
+  background-size:300% auto;
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+  animation:paperTextColors 5s linear infinite, paperTextMove 4.5s ease-in-out infinite alternate;
+  filter:drop-shadow(0 2px 1px #ffffff80);
+}
+@keyframes paperTextColors{to{background-position:300% center}}
+@keyframes paperTextMove{from{transform:translateX(0)}to{transform:translateX(14px)}}
+@media(max-width:650px){
+ .hero .moving-brandline{font-size:clamp(20px,5.2vw,29px);white-space:normal;line-height:1.25;margin-left:auto;margin-right:auto}
+ .hero .moving-brandline span{animation:paperTextColors 5s linear infinite, paperTextMove 3.8s ease-in-out infinite alternate}
+}
+@media(prefers-reduced-motion:reduce){.hero .moving-brandline span{animation:paperTextColors 8s linear infinite}}
+
 </style>
 <style>
 #admin{display:none}#admin.logged-in{display:block}.authbar{max-width:1250px;width:90%;margin:22px auto;padding:16px 20px;background:#fff;border:1px solid var(--line);border-radius:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.modalback{position:fixed;inset:0;background:#171126a8;z-index:50;display:none;align-items:center;justify-content:center;padding:16px}.modalback.open{display:flex}.modal{background:white;border-radius:22px;padding:24px;width:min(520px,100%);max-height:90vh;overflow:auto}.modal h2{margin-top:0}.modal .field{margin:12px 0}.cartfloat{position:fixed;right:18px;bottom:18px;z-index:15;border-radius:30px;padding:14px 19px;background:#6c45d9;color:#fff;font-weight:800;box-shadow:0 6px 25px #33204b44}.orderrow{border:1px solid var(--line);border-radius:14px;padding:13px;margin:10px 0}.status{padding:5px 9px;border-radius:20px;background:#fff0c9;font-size:12px;font-weight:800}
@@ -50,7 +84,7 @@
   <p>আপনার প্রতিদিনের রঙিন স্টেশনারি সঙ্গী</p>
 </section>
 <header class="nav"><div class="top-note">🎉 আপনার পছন্দের স্টেশনারি এখন এক জায়গায়</div><nav class="navlinks"><a href="#home">হোম</a><a href="#categories">ক্যাটাগরি</a><a href="#products">পণ্যসমূহ</a><button class="pill" type="button" id="customerNavOpen" onclick="document.getElementById('customerModal').classList.add('open')">কাস্টমার লগইন</button></nav></header>
-<main id="home"><section class="hero"><div><div class="eyebrow">YOUR IDEAS, OUR PAPER ✨</div><h1>সাদা কাগজেই শুরু হোক নতুন সব স্বপ্নের আঁকিবুঁকি!</h1><p>মসৃণ কাগজ ও প্রয়োজনীয় সব স্টেশনারি আপনার সৃজনশীলতার সব উপকরণ এখন এক ঠিকানায়।</p><a class="cta" href="#products">পণ্য দেখুন →</a></div><div class="heroart">📚✏️🎨</div></section>
+<main id="home"><section class="hero"><div><div class="eyebrow moving-brandline"><span>YOUR IDEAS, OUR PAPER ✨</span></div><h1>সাদা কাগজেই শুরু হোক নতুন সব স্বপ্নের আঁকিবুঁকি!</h1><p>মসৃণ কাগজ ও প্রয়োজনীয় সব স্টেশনারি আপনার সৃজনশীলতার সব উপকরণ এখন এক ঠিকানায়।</p><a class="cta" href="#products">পণ্য দেখুন →</a></div><div class="heroart">📚✏️🎨</div></section>
 <section class="section" id="categories"><div class="sectionhead"><div><h2>ক্যাটাগরি ঘুরে দেখুন 🌈</h2><p class="sub">আপনার প্রয়োজনীয় পণ্যটি খুঁজে নিন</p></div></div><div class="categories" id="categoryGrid"></div></section>
 <section class="section" id="products"><div class="sectionhead"><div><h2>আমাদের পণ্যসমূহ 🛍️</h2><p class="sub">পছন্দের পণ্য বেছে নিন</p></div></div><div class="toolbar"><input id="search" placeholder="পণ্যের নাম লিখে খুঁজুন..." oninput="renderProducts()"><select id="filter" onchange="renderProducts()"><option value="">সব ক্যাটাগরি</option></select></div><div class="products" id="productGrid"></div></section></main>
 <section class="adminwrap" id="admin"><div class="admin"><div class="adminhead"><div><h2>⚙️ অ্যাডমিন ড্যাশবোর্ড</h2><p class="sub">ওয়েবসাইট ও পণ্য নিজের মতো সাজান</p></div><span class="tag">ADMIN PANEL</span></div><div class="tabs"><button class="tab active" onclick="showTab('productsAdmin',this)">পণ্য ম্যানেজ</button><button class="tab" onclick="showTab('categoriesAdmin',this)">ক্যাটাগরি</button><button class="tab" onclick="showTab('settingsAdmin',this)">সাইট সেটিংস</button><button class="tab" onclick="showTab('whatsappAdmin',this)">WhatsApp সেটিংস</button></div>
