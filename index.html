@@ -646,6 +646,62 @@
 }
 </style>
 
+
+<style id="paper-house-cutting-studio-v1">
+/* Paper House custom paper cutting studio */
+.cut-studio{width:min(1250px,92%);margin:0 auto 54px;padding:30px;border:1px solid #e5e9ef;border-radius:26px;background:linear-gradient(135deg,#f8fafc,#eef3f7);box-shadow:0 18px 50px rgba(26,42,61,.08)}
+.cut-studio-head{text-align:center;margin:0 auto 24px;max-width:720px}
+.cut-studio-kicker{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border-radius:30px;background:#e7eef5;color:#30475d;font-size:12px;font-weight:850;letter-spacing:.7px}
+.cut-studio-head h2{margin:12px 0 8px;color:#182b3c;font-size:clamp(25px,4vw,36px);letter-spacing:-.7px}
+.cut-studio-head p{margin:0;color:#607184;line-height:1.75}
+.cut-studio-grid{display:grid;grid-template-columns:1.04fr .96fr;gap:22px;align-items:stretch}
+.cut-machine-card{position:relative;min-height:440px;overflow:hidden;border-radius:21px;background:linear-gradient(145deg,#dce5eb,#aab9c4 46%,#718493);box-shadow:inset 0 1px 0 #fff,0 14px 30px #24394b22}
+.cut-factory-wall{position:absolute;inset:0;background:linear-gradient(180deg,#dfe6e9 0 22%,transparent 22%),repeating-linear-gradient(90deg,transparent 0 68px,#64778616 69px 71px),linear-gradient(180deg,transparent 0 72%,#64717b 72% 73%,#7c898e 73%);opacity:.85}
+.cut-factory-window{position:absolute;left:5%;top:7%;width:35%;height:22%;border:8px solid #75838a;background:linear-gradient(135deg,#a9c2ce,#dce5e8 48%,#93aab7);box-shadow:inset 0 0 20px #536c7c55}
+.cut-machine{position:absolute;left:8%;right:7%;top:28%;height:48%;border-radius:14px 14px 8px 8px;background:linear-gradient(180deg,#eef2f3 0%,#b9c5cb 12%,#687984 15%,#344652 30%,#596b76 31%,#d6dde0 34%,#f0f2f2 77%,#82919a 78%,#53636c 100%);border:3px solid #667984;box-shadow:0 20px 28px #26394455,inset 0 3px 8px #fff}
+.cut-machine-top{position:absolute;left:7%;right:7%;top:-14px;height:30px;border-radius:8px;background:linear-gradient(180deg,#f9fbfb,#9aaab3 48%,#5c6f7a);border:2px solid #657983;box-shadow:0 5px 8px #24374455}
+.cut-machine-name{position:absolute;left:12px;top:7px;font-size:9px;font-weight:950;letter-spacing:1.2px;color:#354a58}
+.cut-control{position:absolute;right:8%;top:12%;width:22%;height:26%;border:5px solid #526571;border-radius:7px;background:linear-gradient(145deg,#203a4a,#0c1c27);box-shadow:inset 0 0 10px #8fb3c055}
+.cut-control:before{content:"RUN  •  AUTO";position:absolute;left:7px;top:6px;color:#9df0c1;font:700 8px monospace}
+.cut-control:after{content:"●  ●  ●";position:absolute;left:7px;bottom:6px;color:#f5bd55;font-size:10px;letter-spacing:3px}
+.cut-roller-bay{position:absolute;left:8%;right:34%;top:28%;height:42%;border:8px solid #647781;border-radius:9px;background:linear-gradient(180deg,#263a46,#52636c 48%,#1c303c);box-shadow:inset 0 0 18px #101c25}
+.cut-roller{position:absolute;left:5%;right:5%;height:19px;border-radius:15px;background:repeating-linear-gradient(90deg,#e8edef 0 5px,#9eabb1 6px 9px,#d5dde0 10px 14px);border:2px solid #60727c;box-shadow:0 4px 6px #1119;animation:cutRoll 1.7s linear infinite}
+.cut-roller.one{top:18%}.cut-roller.two{bottom:18%;animation-direction:reverse}
+@keyframes cutRoll{to{background-position:28px 0}}
+.cut-paper-web{position:absolute;left:7%;right:7%;top:44%;height:15%;background:linear-gradient(180deg,#fff 0%,#e9ecec 48%,#cdd5d8 100%);box-shadow:0 2px 5px #101c2555;animation:cutPaperFeed 3.6s linear infinite}
+@keyframes cutPaperFeed{0%{transform:translateY(-17px);opacity:.5}20%{opacity:1}100%{transform:translateY(28px);opacity:1}}
+.cut-output{position:absolute;left:16%;right:12%;bottom:-5%;height:27%;border-radius:6px;background:repeating-linear-gradient(180deg,#fff 0 5px,#dce2e5 6px 7px);border:2px solid #9ba9af;box-shadow:0 8px 12px #25364055;transform:perspective(180px) rotateX(8deg)}
+.cut-output:after{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:#fff}
+.cut-blade{position:absolute;z-index:3;left:12%;right:12%;top:38%;height:8px;border-radius:3px;background:linear-gradient(180deg,#f8fafb,#7c8b93 60%,#344650);box-shadow:0 4px 7px #101b24;animation:cutBlade 2.8s ease-in-out infinite}
+@keyframes cutBlade{0%,42%,100%{transform:translateY(-1px)}48%,54%{transform:translateY(12px)}60%{transform:translateY(-1px)}}
+.cut-infeed-roll{position:absolute;left:5%;bottom:13%;width:82px;height:82px;border-radius:50%;border:10px solid #f2f4f5;background:repeating-conic-gradient(#c8d1d5 0 8deg,#eef1f2 9deg 17deg);box-shadow:0 8px 14px #1b2b3855;animation:cutRollSpin 7s linear infinite}
+.cut-infeed-roll:after{content:"";position:absolute;inset:22px;border:6px solid #82929b;border-radius:50%;background:#d9dfe2}
+@keyframes cutRollSpin{to{transform:rotate(360deg)}}
+.cut-machine-feet{position:absolute;left:14%;right:14%;bottom:8%;height:12%;border-left:12px solid #4e606a;border-right:12px solid #4e606a;border-bottom:8px solid #52646d}
+.cut-floor{position:absolute;left:0;right:0;bottom:0;height:18%;background:repeating-linear-gradient(90deg,#7d898c 0 48px,#727e82 49px 50px);border-top:5px solid #aab4b7}
+.cut-status{position:absolute;left:16px;bottom:14px;display:flex;align-items:center;gap:8px;padding:8px 11px;border-radius:8px;background:#142b37df;color:#dce9ed;font-size:11px;font-weight:800;letter-spacing:.4px}
+.cut-status i{width:8px;height:8px;border-radius:50%;background:#59d18d;box-shadow:0 0 0 4px #59d18d22;animation:cutPulse 1.5s infinite}
+@keyframes cutPulse{50%{opacity:.4;box-shadow:0 0 0 8px #59d18d08}}
+.cut-machine-caption{position:absolute;right:14px;bottom:14px;color:#eef4f6;font-size:10px;text-shadow:0 1px 4px #1d2a33}
+.cut-form-card{padding:25px;background:#fff;border:1px solid #e3e9ee;border-radius:21px;box-shadow:0 12px 28px #1e34440c}
+.cut-form-card h3{margin:0 0 5px;color:#1c3040;font-size:22px}
+.cut-form-card .sub{margin:0 0 20px;line-height:1.6}
+.cut-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.cut-field{display:flex;flex-direction:column;gap:7px;min-width:0}
+.cut-field.full{grid-column:1/-1}
+.cut-field label{font-size:13px;font-weight:800;color:#344b5c}
+.cut-field input,.cut-field select,.cut-field textarea{width:100%;min-width:0;padding:12px 13px;border:1px solid #d8e1e7;border-radius:11px;background:#fbfcfd;color:#203443;outline:none}
+.cut-field input:focus,.cut-field select:focus,.cut-field textarea:focus{border-color:#547b96;box-shadow:0 0 0 3px #547b961c}
+.cut-size-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cut-size-row small{color:#6c7e8b;font-size:11px}
+.cut-size-hint{padding:10px 12px;border-radius:10px;background:#f1f5f7;color:#536b7a;font-size:12px;line-height:1.55}
+.cut-submit{width:100%;margin-top:17px;padding:14px 18px;border-radius:12px;background:linear-gradient(100deg,#1d4057,#315e79);color:#fff;font-weight:850;box-shadow:0 8px 18px #274b6128}
+.cut-submit:disabled{opacity:.6;cursor:wait}
+.cut-footnote{margin:12px 0 0;color:#738391;font-size:11px;line-height:1.6}
+@media(max-width:850px){.cut-studio{padding:22px}.cut-studio-grid{grid-template-columns:1fr}.cut-machine-card{min-height:360px}}
+@media(max-width:560px){.cut-studio{width:94%;padding:15px;margin-bottom:38px;border-radius:20px}.cut-machine-card{min-height:300px}.cut-machine{left:6%;right:5%;top:30%;height:48%}.cut-infeed-roll{width:62px;height:62px;left:3%}.cut-form-card{padding:17px}.cut-form-grid{grid-template-columns:1fr}.cut-field.full{grid-column:auto}.cut-size-row{gap:8px}}
+@media(prefers-reduced-motion:reduce){.cut-roller,.cut-paper-web,.cut-blade,.cut-infeed-roll,.cut-status i{animation:none!important}}
+</style>
 </head>
 <body>
 <section class="paper-brand-banner" aria-label="Paper House">
@@ -660,7 +716,7 @@
   </div>
 </section>
 <header class="nav"><div class="top-note">🎉 আপনার পছন্দের স্টেশনারি এখন এক জায়গায়</div><nav class="navlinks"><a href="#home">হোম</a><a href="#categories">ক্যাটাগরি</a><a href="#products">পণ্যসমূহ</a><button class="pill" type="button" id="customerNavOpen" onclick="document.getElementById('customerModal').classList.add('open')">কাস্টমার লগইন</button></nav></header>
-<main id="home"><section class="hero paper-world-hero"><div class="hero-copy"><div class="eyebrow moving-brandline"><span>YOUR IDEAS, OUR PAPER ✨</span></div><h1>সাদা কাগজেই শুরু হোক নতুন সব স্বপ্নের আঁকিবুঁকি!</h1><p>স্কুল-কলেজের পরীক্ষার খাতা, A4 অফসেট পেপার ও মানসম্মত কাগজের নির্ভরযোগ্য ঠিকানা—Paper House।</p><a class="cta" href="#products">পণ্য দেখুন →</a></div><div class="heroart paper-products-art factory-art" aria-label="3D কাগজ তৈরির কারখানা">
+<main id="home"><section class="hero paper-world-hero"><div class="hero-copy"><div class="eyebrow moving-brandline"><span>YOUR IDEAS, OUR PAPER ✨</span></div><h1>সাদা কাগজেই শুরু হোক নতুন সব স্বপ্নের আঁকিবুঁকি!</h1><p>মসৃণ কাগজ ও প্রয়োজনীয় সব স্টেশনারি আপনার সৃজনশীলতার সব উপকরণ এখন এক ঠিকানায়।</p><a class="cta" href="#products">পণ্য দেখুন →</a></div><div class="heroart paper-products-art factory-art" aria-label="3D কাগজ তৈরির কারখানা">
 <div class="factory-halo"></div>
 <div class="paper-production-scene" aria-hidden="true">
   <div class="production-frame">
@@ -683,6 +739,46 @@
 <div class="paper-flight flight-one"></div><div class="paper-flight flight-two"></div><div class="paper-flight flight-three"></div><div class="paper-flight flight-four"></div>
 <div class="paper-flight flight-five"></div><div class="paper-flight flight-six"></div>
 <div class="factory-spark spark-one">✦</div><div class="factory-spark spark-two">✧</div></div></section>
+
+<section class="cut-studio" id="paperCutting">
+ <div class="cut-studio-head">
+  <span class="cut-studio-kicker">PAPER HOUSE • CUSTOM CUTTING</span>
+  <h2>আপনার মাপ, আমাদের নিখুঁত কাটিং</h2>
+  <p>নিজের প্রয়োজনমতো কাগজের সাইজ ও পরিমাণ দিন। আপনার কাটিংয়ের অনুরোধটি আমাদের কারখানায় পাঠানো হবে।</p>
+ </div>
+ <div class="cut-studio-grid">
+  <div class="cut-machine-card" role="img" aria-label="চলমান কাগজ কাটার মেশিনের দৃশ্য">
+   <div class="cut-factory-wall"></div><div class="cut-factory-window"></div><div class="cut-machine">
+    <div class="cut-machine-top"><span class="cut-machine-name">PAPER HOUSE • CUTTING LINE</span></div>
+    <div class="cut-control"></div><div class="cut-roller-bay"><div class="cut-roller one"></div><div class="cut-paper-web"></div><div class="cut-roller two"></div></div>
+    <div class="cut-blade"></div><div class="cut-output"></div><div class="cut-machine-feet"></div>
+   </div>
+   <div class="cut-infeed-roll"></div><div class="cut-floor"></div>
+   <div class="cut-status"><i></i> MACHINE RUNNING • PAPER FEED</div><div class="cut-machine-caption">Industrial cutting concept visual</div>
+  </div>
+  <div class="cut-form-card">
+   <h3>কাগজ কাটিং অর্ডার</h3><p class="sub">সহজে মাপ নির্বাচন করুন — সব মাপ সেন্টিমিটারে (CM)।</p>
+   <form id="cuttingForm">
+    <div class="cut-form-grid">
+     <div class="cut-field full"><label for="cutPaperType">কোন ধরনের কাগজ কাটবেন?</label><input id="cutPaperType" required maxlength="100" placeholder="যেমন: অফসেট / আর্ট / কালার পেপার"></div>
+     <div class="cut-field full"><label for="cutSizePreset">প্রস্তুত মাপ বেছে নিন (ঐচ্ছিক)</label><select id="cutSizePreset"><option value="custom">নিজের মাপ দেব</option><option value="A4">A4 — 21 × 29.7 CM</option><option value="A3">A3 — 29.7 × 42 CM</option><option value="A5">A5 — 14.8 × 21 CM</option><option value="Letter">Letter — 21.6 × 27.9 CM</option></select></div>
+     <div class="cut-field full"><label>আপনার প্রয়োজনীয় সাইজ</label><div class="cut-size-row">
+      <div class="cut-field"><label for="cutWidth">প্রস্থ (Width) — CM</label><input id="cutWidth" type="number" min="0.1" step="0.1" required placeholder="যেমন ৩০"><small>সেন্টিমিটার</small></div>
+      <div class="cut-field"><label for="cutLength">দৈর্ঘ্য (Length) — CM</label><input id="cutLength" type="number" min="0.1" step="0.1" required placeholder="যেমন ৪০"><small>সেন্টিমিটার</small></div>
+     </div></div>
+     <div class="cut-field full"><label for="cutQuantity">কতটি শিট প্রয়োজন?</label><input id="cutQuantity" type="number" min="1" step="1" required placeholder="যেমন ৫০০"></div>
+     <div class="cut-field"><label for="cutCustomerName">আপনার নাম</label><input id="cutCustomerName" required maxlength="120" autocomplete="name"></div>
+     <div class="cut-field"><label for="cutCustomerPhone">মোবাইল নম্বর</label><input id="cutCustomerPhone" required inputmode="tel" maxlength="24" autocomplete="tel"></div>
+     <div class="cut-field full"><label for="cutCustomerAddress">ঠিকানা</label><textarea id="cutCustomerAddress" rows="2" required maxlength="600" autocomplete="street-address"></textarea></div>
+     <div class="cut-field full"><label for="cutCustomerNote">অতিরিক্ত নির্দেশনা (ঐচ্ছিক)</label><textarea id="cutCustomerNote" rows="2" maxlength="1000" placeholder="কাগজ বা কাটিং সম্পর্কে কিছু জানাতে চাইলে লিখুন"></textarea></div>
+    </div>
+    <div class="cut-size-hint">আপনার দেওয়া মাপ ও পরিমাণ যাচাই করে কাটিংয়ের উপযোগিতা, মূল্য ও ডেলিভারির তথ্য Paper House থেকে নিশ্চিত করা হবে।</div>
+    <button class="cut-submit" id="cutSubmit" type="submit">কাটিং অর্ডারের অনুরোধ পাঠান →</button>
+    <p class="cut-footnote">এটি কাটিংয়ের অনুরোধ। মেশিনের উপযোগিতা ও মূল্য নিশ্চিত হওয়ার পর অর্ডার চূড়ান্ত হবে।</p>
+   </form>
+  </div>
+ </div>
+</section>
 <section class="section" id="categories"><div class="sectionhead"><div><h2>ক্যাটাগরি ঘুরে দেখুন 🌈</h2><p class="sub">আপনার প্রয়োজনীয় পণ্যটি খুঁজে নিন</p></div></div><div class="categories" id="categoryGrid"></div></section>
 <section class="section" id="products"><div class="sectionhead"><div><h2>আমাদের পণ্যসমূহ 🛍️</h2><p class="sub">পছন্দের পণ্য বেছে নিন</p></div></div><div class="toolbar"><input id="search" placeholder="পণ্যের নাম লিখে খুঁজুন..." oninput="renderProducts()"><select id="filter" onchange="renderProducts()"><option value="">সব ক্যাটাগরি</option></select></div><div class="products" id="productGrid"></div></section></main>
 <section class="adminwrap" id="admin"><div class="admin"><div class="adminhead"><div><h2>⚙️ অ্যাডমিন ড্যাশবোর্ড</h2><p class="sub">ওয়েবসাইট ও পণ্য নিজের মতো সাজান</p></div><span class="tag">ADMIN PANEL</span></div><div class="tabs"><button class="tab active" onclick="showTab('productsAdmin',this)">পণ্য ম্যানেজ</button><button class="tab" onclick="showTab('categoriesAdmin',this)">ক্যাটাগরি</button><button class="tab" onclick="showTab('settingsAdmin',this)">সাইট সেটিংস</button><button class="tab" onclick="showTab('whatsappAdmin',this)">WhatsApp সেটিংস</button></div>
