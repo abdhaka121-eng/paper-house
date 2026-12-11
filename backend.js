@@ -51,7 +51,7 @@ async function init(){
  }catch(e){setStatus('সংযোগ সমস্যা: '+e.message)}
 }
 async function loadPublicData(){
- const [pr,cr]=await Promise.all([client.from('products').select('*').eq('active',true).order('created_at',{ascending:false}),client.from('categories').select('*').order('sort_order')]);
+ const [pr,cr]=await Promise.all([client.from('products').select('*').order('created_at',{ascending:false}),client.from('categories').select('*').order('sort_order')]);
  if(!pr.error)products=(pr.data||[]).map(p=>({id:p.id,name:p.name,category:p.category_name,price:Number(p.retail_price??p.price??0),retailPrice:Number(p.retail_price??p.price??0),wholesalePrice:Number(p.wholesale_price??0),retailEnabled:p.retail_enabled??true,wholesaleEnabled:p.wholesale_enabled??false,emoji:p.emoji||'📦',description:p.description||'',image:p.image_url||'',stock:Number(p.stock_quantity??0)}));
  if(!cr.error&&cr.data?.length)categories=cr.data.map(c=>({id:c.id,name:c.name,emoji:c.emoji||'📦',unit:c.stock_unit||'পিস'}));
  render();$('siteName').value=settings.name;$('logoPreview').src=settings.logo||'';
