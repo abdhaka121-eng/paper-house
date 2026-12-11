@@ -66,6 +66,42 @@
 }
 @media(prefers-reduced-motion:reduce){.hero .moving-brandline span{animation:paperTextColors 8s linear infinite}}
 
+
+/* Paper House hero slogan: animated multicolor gradient, vertical float only */
+.hero .eyebrow{
+  display:inline-block;
+  max-width:100%;
+  font-size:clamp(19px,3.1vw,32px);
+  line-height:1.25;
+  letter-spacing:.35px;
+  font-weight:950;
+  white-space:normal;
+  background:linear-gradient(90deg,#ec3b83,#7b43dc,#168bd0,#16a477,#e4a12b,#ec3b83);
+  background-size:260% auto;
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  -webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 2px 5px rgba(90,55,150,.12));
+  animation:paperHouseGradient 5s linear infinite,paperHouseFloat 3.4s ease-in-out infinite;
+}
+@keyframes paperHouseGradient{
+  from{background-position:0% center}
+  to{background-position:260% center}
+}
+@keyframes paperHouseFloat{
+  0%,100%{transform:translateY(0)}
+  25%{transform:translateY(-3px)}
+  50%{transform:translateY(0)}
+  75%{transform:translateY(3px)}
+}
+@media(max-width:560px){
+  .hero .eyebrow{font-size:clamp(17px,4.6vw,22px);letter-spacing:0}
+}
+@media(prefers-reduced-motion:reduce){
+  .hero .eyebrow{animation:none}
+}
+
 </style>
 <style>
 #admin{display:none}#admin.logged-in{display:block}.authbar{max-width:1250px;width:90%;margin:22px auto;padding:16px 20px;background:#fff;border:1px solid var(--line);border-radius:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.modalback{position:fixed;inset:0;background:#171126a8;z-index:50;display:none;align-items:center;justify-content:center;padding:16px}.modalback.open{display:flex}.modal{background:white;border-radius:22px;padding:24px;width:min(520px,100%);max-height:90vh;overflow:auto}.modal h2{margin-top:0}.modal .field{margin:12px 0}.cartfloat{position:fixed;right:18px;bottom:18px;z-index:15;border-radius:30px;padding:14px 19px;background:#6c45d9;color:#fff;font-weight:800;box-shadow:0 6px 25px #33204b44}.orderrow{border:1px solid var(--line);border-radius:14px;padding:13px;margin:10px 0}.status{padding:5px 9px;border-radius:20px;background:#fff0c9;font-size:12px;font-weight:800}
