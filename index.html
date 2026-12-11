@@ -599,6 +599,53 @@
 }
 </style>
 
+<style id="paper-house-production-motion-v5">
+/* Motion pass for machinery and paper output only. Flying papers remain untouched. */
+.production-frame{animation:machineRun 1.25s ease-in-out infinite!important;transform-origin:50% 70%}
+.roller-back{animation:rollerRun .62s linear infinite!important}
+.roller-front{animation:rollerRun .62s linear infinite reverse!important}
+.paper-web{animation:webRun .72s linear infinite!important;background-size:100% 200%!important}
+.paper-feed-roll{animation:feedRollRun 2.4s linear infinite!important;transform-origin:50% 50%}
+.paper-output-roll{animation:outputRollRun 2s linear infinite!important;transform-origin:50% 50%}
+.cutter-blade{animation:cutterRun .42s ease-in-out infinite alternate!important}
+.production-belt{animation:beltVibrate .22s ease-in-out infinite alternate!important}
+.belt-track{animation:beltMove .28s linear infinite!important}
+.belt-wheel{animation:wheelRun .48s linear infinite!important}
+.fresh-paper{animation:paperOutputRun 1.35s linear infinite!important}
+.paper-two{animation-delay:-.67s!important}
+.paper-output-stream{
+ position:absolute;z-index:5;left:56.5%;top:143px;width:28px;height:51px;
+ border:2px solid #fff;border-radius:2px 2px 5px 5px;
+ background:repeating-linear-gradient(180deg,#fff 0 8px,#d8edff 9px 12px);
+ box-shadow:0 4px 12px #10134288;
+ transform:skewY(5deg);animation:paperStreamRun .72s linear infinite;
+}
+.paper-output-stream:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ffffff99,transparent 45%,#8abbe755);pointer-events:none}
+@keyframes machineRun{
+ 0%,100%{transform:translate3d(0,0,0) rotateY(-9deg)}
+ 25%{transform:translate3d(-1px,1px,0) rotateY(-8.5deg)}
+ 50%{transform:translate3d(1px,-1px,0) rotateY(-9.5deg)}
+ 75%{transform:translate3d(0,1px,0) rotateY(-8.8deg)}
+}
+@keyframes rollerRun{0%{background-position:0 0;transform:rotateX(0deg) scaleY(1)}50%{transform:rotateX(9deg) scaleY(.88)}100%{background-position:48px 0;transform:rotateX(0deg) scaleY(1)}}
+@keyframes webRun{0%{transform:translateY(-15px);filter:brightness(1)}100%{transform:translateY(15px);filter:brightness(1.25)}}
+@keyframes feedRollRun{from{transform:rotate(-15deg) rotateY(0deg)}to{transform:rotate(-15deg) rotateY(360deg)}}
+@keyframes outputRollRun{from{transform:rotateY(0deg) rotateZ(0deg)}to{transform:rotateY(360deg) rotateZ(0deg)}}
+@keyframes cutterRun{from{transform:translateY(0)}to{transform:translateY(10px)}}
+@keyframes beltVibrate{from{filter:brightness(1);translate:0 0}to{filter:brightness(1.12);translate:0 1px}}
+@keyframes wheelRun{to{transform:rotate(360deg)}}
+@keyframes paperOutputRun{0%{transform:translateX(-70px) rotate(-5deg);opacity:.15}12%,80%{opacity:1}100%{transform:translateX(150px) rotate(6deg);opacity:.15}}
+@keyframes paperStreamRun{0%{transform:translateY(-14px) skewY(5deg);background-position:0 0}100%{transform:translateY(15px) skewY(5deg);background-position:0 24px}}
+@media(max-width:560px){
+ .paper-output-stream{left:55%;top:135px;width:23px;height:43px}
+ .production-frame{animation:machineRunMobile 1.25s ease-in-out infinite!important}
+}
+@keyframes machineRunMobile{
+ 0%,100%{transform:translate3d(0,0,0) rotateY(-9deg)}
+ 50%{transform:translate3d(1px,-1px,0) rotateY(-8deg)}
+}
+</style>
+
 </head>
 <body>
 <section class="paper-brand-banner" aria-label="Paper House">
@@ -625,6 +672,7 @@
     </div>
     <div class="machine-leg leg-left"></div><div class="machine-leg leg-right"></div>
   </div>
+  <div class="paper-output-stream" aria-hidden="true"></div>
   <div class="paper-feed-roll"><i></i></div>
   <div class="paper-output-roll"><i></i></div>
   <div class="paper-cutting-unit"><div class="cutter-top"></div><div class="cutter-blade"></div></div>
