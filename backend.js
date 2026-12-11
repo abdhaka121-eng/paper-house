@@ -4,7 +4,7 @@
 const cfg=window.PAPER_HOUSE_CONFIG||{};
 const statusEl=()=>document.getElementById('backendStatus');
 let client=null,user=null,isAdmin=false,cart=JSON.parse(localStorage.getItem('ph_cart')||'[]');
-let currentDetailProduct=null;
+let currentDetailProduct=null,recoveredImageUrl='';
 let whatsappSettings={enabled:false,number:''};
 const $=id=>document.getElementById(id);
 const money=n=>'৳'+Number(n||0).toLocaleString('bn-BD');
@@ -69,7 +69,7 @@ async function checkAdmin(){
  const {data,error}=await client.from('admin_users').select('user_id').eq('user_id',user.id).maybeSingle();
  isAdmin=!!data&&!error;$('admin').classList.toggle('logged-in',isAdmin);updateCustomerUI();
  
- if(isAdmin){setStatus('অ্যাডমিন হিসেবে লগইন: '+user.email);await loadAdminData();loadWhatsAppSettingsForm();addOrdersTab();addStockTab();addCuttingOrdersTab()}
+ if(isAdmin){setStatus('অ্যাডমিন হিসেবে লগইন: '+user.email);await loadAdminData();loadWhatsAppSettingsForm();addOrdersTab();addStockTab();addCuttingOrdersTab();addRecoveredImagesTab()}
 }
 async function loadAdminData(){const {data,error}=await client.from('products').select('*').order('created_at',{ascending:false});if(error){setStatus('অ্যাডমিন পণ্য লোডে সমস্যা: '+error.message);try{const cached=JSON.parse(localStorage.getItem('ph_products')||'null');if(Array.isArray(cached)&&cached.length)products=cached}catch(e){}}else if(data?.length)products=data.map(p=>({id:p.id,name:p.name,category:p.category_name,price:Number(p.retail_price??p.price??0),retailPrice:Number(p.retail_price??p.price??0),wholesalePrice:Number(p.wholesale_price??0),retailEnabled:p.retail_enabled??true,wholesaleEnabled:p.wholesale_enabled??false,emoji:p.emoji||'📦',description:p.description||'',image:p.image_url||'',stock:Number(p.stock_quantity??0)}));const {data:c,error:ce}=await client.from('categories').select('*').order('sort_order');if(ce){setStatus('ক্যাটাগরি লোডে সমস্যা: '+ce.message)}else if(c?.length)categories=c.map(x=>({id:x.id,name:x.name,emoji:x.emoji||'📦',unit:x.stock_unit||'পিস'}));render()}
 async function uploadImage(file,folder){
@@ -98,12 +98,14 @@ window.renderProducts=renderProducts;
 let selectedProductImage=null,selectedLogo=null;
 $('pImage').onchange=e=>{selectedProductImage=e.target.files[0]||null;if(selectedProductImage)$('pPreview').src=URL.createObjectURL(selectedProductImage)};
 $('productForm').onsubmit=async e=>{e.preventDefault();if(!isAdmin)return msg('প্রথমে অ্যাডমিন লগইন করুন');try{
- const id=$('editId').value,old=products.find(p=>String(p.id)===id);let image=old?.image||'';if(selectedProductImage)image=await uploadImage(selectedProductImage,'products');
+ const id=$('editId').value,old=products.find(p=>String(p.id)===id);let image=old?.image||recoveredImageUrl||'';if(selectedProductImage){image=await uploadImage(selectedProductImage,'products');recoveredImageUrl='';}
  const retailEnabled=$('pRetailEnabled').checked,wholesaleEnabled=$('pWholesaleEnabled').checked,retailPrice=Number($('pRetailPrice').value||0),wholesalePrice=Number($('pWholesalePrice').value||0);if(!retailEnabled&&!wholesaleEnabled)throw Error('কমপক্ষে একটি মূল্য চালু রাখুন');if(retailEnabled&&retailPrice<=0)throw Error('খুচরা মূল্য লিখুন');if(wholesaleEnabled&&wholesalePrice<=0)throw Error('পাইকারি মূল্য লিখুন');const payload={name:$('pName').value.trim(),category_name:$('pCategory').value,stock_quantity:Number($('pStock').value||0),price:retailEnabled?retailPrice:wholesalePrice,retail_price:retailPrice,wholesale_price:wholesalePrice,retail_enabled:retailEnabled,wholesale_enabled:wholesaleEnabled,emoji:$('pEmoji').value||'📦',description:$('pDescription').value,image_url:image,active:true};
  const result=id?await client.from('products').update(payload).eq('id',id):await client.from('products').insert(payload);if(result.error)throw result.error;
- selectedProductImage=null;resetProductForm();await loadAdminData();msg('পণ্য অনলাইনে সংরক্ষিত হয়েছে');
+ selectedProductImage=null;recoveredImageUrl='';resetProductForm();await loadAdminData();msg('পণ্য অনলাইনে সংরক্ষিত হয়েছে');
  }catch(err){msg('সংরক্ষণ হয়নি: '+err.message)}};
 window.PH={
+ recoveredImages:[],
+ useRecoveredImage(index){const url=this.recoveredImages[index];if(!url)return msg('ছবিটি পাওয়া যায়নি');recoveredImageUrl=url;selectedProductImage=null;$('pImage').value='';$('pPreview').src=url;$('editId').value='';$('pName').value='';$('pStock').value='';$('pRetailPrice').value='';$('pWholesalePrice').value='';$('pDescription').value='';$('productFormTitle').textContent='পুরোনো ছবি দিয়ে নতুন পণ্য যোগ করুন';showTab('productsAdmin',document.querySelector('.tab'));$('productForm').scrollIntoView({behavior:'smooth'});msg('ছবি নির্বাচন হয়েছে। এখন পণ্যের তথ্য পূরণ করুন।')},
  showDetail(id){const p=products.find(x=>String(x.id)===String(id));if(!p)return;currentDetailProduct=p;$('detailTitle').textContent=p.name;$('detailStock').textContent='বর্তমান স্টক: '+Number(p.stock||0).toLocaleString('bn-BD')+' '+esc2(unitFor(p.category));$('detailImage').src=p.image||'';$('detailImage').alt=p.name;$('detailDescription').textContent=p.description||'পণ্যের বিবরণ দেওয়া হয়নি।';const options=[];const wholesaleEnabled=!!p.wholesaleEnabled,retailEnabled=p.retailEnabled!==false,wholesalePrice=Number(p.wholesalePrice||0),retailPrice=Number(p.retailPrice??p.price??0);if(wholesaleEnabled&&wholesalePrice>0)options.push('<div class="price-option"><label><input type="radio" name="detailPriceType" value="wholesale"> পাইকারি মূল্য</label><strong>'+money(wholesalePrice)+'</strong></div>');if(retailEnabled&&retailPrice>0)options.push('<div class="price-option"><label><input type="radio" name="detailPriceType" value="retail" checked> খুচরা মূল্য</label><strong>'+money(retailPrice)+'</strong></div>');$('detailPrices').innerHTML=options.join('')||'<p>মূল্য পাওয়া যায়নি।</p>';$('detailAddToCart').disabled=!options.length||Number(p.stock||0)<=0;showModal('productDetailModal')},
  addToCart(id,priceType){const p=products.find(x=>String(x.id)===String(id));if(!p)return;const inCart=cart.filter(x=>String(x.id)===String(id)).reduce((n,x)=>n+Number(x.qty||0),0);if(Number(p.stock||0)<=inCart)return msg('দুঃখিত, পর্যাপ্ত স্টক নেই');const type=priceType||((p.retailEnabled!==false&&Number(p.retailPrice??p.price??0)>0)?'retail':'wholesale'),price=type==='wholesale'?Number(p.wholesalePrice||0):Number(p.retailPrice??p.price??0);const item=cart.find(x=>String(x.id)===String(id)&&x.price_type===type);if(item)item.qty++;else cart.push({id:p.id,qty:1,price_type:type,unit_price:price});saveCart();msg('কার্টে যোগ হয়েছে')},
  edit(id){const p=products.find(x=>String(x.id)===String(id));if(!p)return;$('editId').value=p.id;$('pName').value=p.name;$('pCategory').value=p.category;$('pStock').value=p.stock??0;$('pRetailPrice').value=p.retailPrice??p.price??'';$('pWholesalePrice').value=p.wholesalePrice??'';$('pRetailEnabled').checked=p.retailEnabled!==false;$('pWholesaleEnabled').checked=!!p.wholesaleEnabled;$('pEmoji').value=p.emoji;$('pDescription').value=p.description;$('pPreview').src=p.image||'';$('productFormTitle').textContent='পণ্য সম্পাদনা করুন';showTab('productsAdmin',document.querySelector('.tab'));$('productForm').scrollIntoView({behavior:'smooth'})},
@@ -130,6 +132,33 @@ window.PH.status=async id=>{const status=$('st_'+id).value,{error}=await client.
 
 $('cutSizePreset').addEventListener('change',()=>{const sizes={A4:[21,29.7],A3:[29.7,42],A5:[14.8,21],Letter:[21.6,27.9]};const v=$('cutSizePreset').value;if(sizes[v]){$('cutWidth').value=sizes[v][0];$('cutLength').value=sizes[v][1]}});
 $('cuttingForm').onsubmit=async e=>{e.preventDefault();if(!client)return msg('অনলাইন সংযোগ পাওয়া যাচ্ছে না');const width=Number($('cutWidth').value),length=Number($('cutLength').value),quantity=Number($('cutQuantity').value);if(!(width>0&&length>0&&Number.isFinite(width)&&Number.isFinite(length)))return msg('প্রস্থ ও দৈর্ঘ্য সঠিকভাবে CM-এ লিখুন');if(!Number.isSafeInteger(quantity)||quantity<1)return msg('শিটের পরিমাণ পূর্ণ সংখ্যা হতে হবে');const btn=$('cutSubmit');btn.disabled=true;btn.textContent='অনুরোধ পাঠানো হচ্ছে…';try{const payload={paper_type:$('cutPaperType').value.trim(),size_preset:$('cutSizePreset').value,width_cm:width,length_cm:length,quantity,customer_name:$('cutCustomerName').value.trim(),phone:$('cutCustomerPhone').value.trim(),address:$('cutCustomerAddress').value.trim(),note:$('cutCustomerNote').value.trim()};const {error}=await client.from('paper_cut_requests').insert(payload);if(error)throw error;const waNumber=normalizePhone(whatsappSettings.number).replace(/\D/g,'');if(whatsappSettings.enabled&&waNumber){const message=['Paper House - নতুন কাগজ কাটিং অনুরোধ','নাম: '+payload.customer_name,'মোবাইল: '+payload.phone,'ঠিকানা: '+payload.address,'কাগজ: '+payload.paper_type,'মাপ: '+payload.width_cm+' × '+payload.length_cm+' CM','পরিমাণ: '+payload.quantity+' শিট','প্রস্তুত মাপ: '+payload.size_preset,'নির্দেশনা: '+(payload.note||'নেই')].join('\n');const waUrl='https://wa.me/'+waNumber+'?text='+encodeURIComponent(message);msg('অনুরোধ সংরক্ষিত হয়েছে। WhatsApp খুলছে…');window.location.href=waUrl;}else{msg('কাটিং অনুরোধ সংরক্ষিত হয়েছে। WhatsApp চালু করতে অ্যাডমিন প্যানেলে নম্বর যোগ করে সেটিংস সংরক্ষণ করুন।')}e.target.reset();$('cutWidth').value='';$('cutLength').value='';}catch(err){msg('অনুরোধ পাঠানো যায়নি: '+(err.message||'আবার চেষ্টা করুন'))}finally{btn.disabled=false;btn.textContent='কাটিং অর্ডারের অনুরোধ পাঠান →'}};
+
+
+function addRecoveredImagesTab(){
+ if($('recoveredImagesAdmin'))return;
+ const tabs=document.querySelector('.tabs'),b=document.createElement('button');
+ b.className='tab';b.textContent='পুরোনো ছবি';b.onclick=()=>{showTab('recoveredImagesAdmin',b);loadRecoveredImages()};
+ tabs.appendChild(b);
+ const panel=document.createElement('div');panel.className='panel';panel.id='recoveredImagesAdmin';
+ panel.innerHTML='<h3>🖼️ পুরোনো পণ্যের ছবি</h3><p class="sub">Storage-এ থাকা আগের ছবিগুলো এখানে দেখা যাবে। ছবি নির্বাচন করে পণ্যের নাম, ক্যাটাগরি, দাম ও স্টক পূরণ করে সংরক্ষণ করুন।</p><div id="recoveredImagesList">ছবি খোঁজা হচ্ছে…</div>';
+ document.querySelector('.admin').appendChild(panel);
+ loadRecoveredImages();
+}
+async function loadRecoveredImages(){
+ const host=$('recoveredImagesList');if(!host||!client)return;
+ host.textContent='পুরোনো ছবি লোড হচ্ছে…';
+ try{
+  const {data,error}=await client.storage.from('product-images').list('products',{limit:200,sortBy:{column:'name',order:'asc'}});
+  if(error)throw error;
+  const files=(data||[]).filter(x=>x.name&&!x.name.endsWith('/'));
+  if(!files.length){host.textContent='products ফোল্ডারে কোনো ছবি পাওয়া যায়নি।';return}
+  host.innerHTML='<div class="recovered-image-grid">'+files.map((file,i)=>{
+   const path='products/'+file.name, url=client.storage.from('product-images').getPublicUrl(path).data.publicUrl;
+   return '<div class="recovered-image-card"><img src="'+esc2(url)+'" alt="পুরোনো পণ্যের ছবি" loading="lazy"><p>'+esc2(file.name)+'</p><button type="button" class="secondary" onclick="window.PH.useRecoveredImage('+i+')">এই ছবি দিয়ে পণ্য যোগ করুন</button></div>';
+  }).join('')+'</div>';
+  window.PH.recoveredImages=files.map(file=>client.storage.from('product-images').getPublicUrl('products/'+file.name).data.publicUrl);
+ }catch(err){host.textContent='ছবি লোড করা যায়নি: '+(err.message||err)}
+}
 
 function addCuttingOrdersTab(){if($('cuttingAdmin'))return;const tabs=document.querySelector('.tabs'),b=document.createElement('button');b.className='tab';b.textContent='কাটিং অর্ডার';b.onclick=()=>{showTab('cuttingAdmin',b);loadCuttingOrders()};tabs.appendChild(b);const panel=document.createElement('div');panel.className='panel';panel.id='cuttingAdmin';panel.innerHTML='<h3>কাগজ কাটিংয়ের অনুরোধ</h3><div id="cuttingOrdersList">লোড হচ্ছে…</div>';document.querySelector('.admin').appendChild(panel)}
 async function loadCuttingOrders(){const {data,error}=await client.from('paper_cut_requests').select('*').order('created_at',{ascending:false}).limit(100);if(error){$('cuttingOrdersList').textContent='লোড করা যায়নি: '+error.message;return}$('cuttingOrdersList').innerHTML=(data||[]).map(o=>'<div class="orderrow"><b>কাটিং অনুরোধ #'+o.id+'</b> <span class="status">'+esc2(o.status)+'</span><p>'+esc2(o.customer_name)+' · '+esc2(o.phone)+'</p><p>'+esc2(o.address)+'</p><p><b>কাগজ:</b> '+esc2(o.paper_type)+' · <b>মাপ:</b> '+Number(o.width_cm)+' × '+Number(o.length_cm)+' CM · <b>পরিমাণ:</b> '+Number(o.quantity).toLocaleString('bn-BD')+' শিট</p><p>'+esc2(o.note||'')+'</p><select id="cutst_'+o.id+'"><option value="pending" '+(o.status==='pending'?'selected':'')+'>নতুন</option><option value="confirmed" '+(o.status==='confirmed'?'selected':'')+'>নিশ্চিত</option><option value="in_production" '+(o.status==='in_production'?'selected':'')+'>কাটিং চলছে</option><option value="completed" '+(o.status==='completed'?'selected':'')+'>সম্পন্ন</option><option value="cancelled" '+(o.status==='cancelled'?'selected':'')+'>বাতিল</option></select> <button class="secondary" onclick="window.PH.updateCuttingStatus('+o.id+')">স্ট্যাটাস আপডেট</button></div>').join('')||'এখনো কোনো কাটিং অনুরোধ নেই।'}
