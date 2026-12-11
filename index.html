@@ -108,25 +108,33 @@
 </style>
 
 <style>
-/* Clean, elegant Paper House title banner */
+/* Colorful animated Paper House brand banner */
 .paper-brand-banner{width:100%;padding:25px 5% 18px;background:#fff;text-align:center}
-.paper-brand-card{position:relative;max-width:1120px;min-height:165px;margin:0 auto;padding:30px 18px 27px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;overflow:hidden;border:0;border-radius:25px;background:linear-gradient(115deg,#ff5f9e 0%,#ffad42 28%,#42c9b5 62%,#7968e8 100%);box-shadow:0 12px 32px rgba(91,63,140,.22)}
+.paper-brand-card{position:relative;max-width:1120px;min-height:180px;margin:0 auto;padding:25px 32px;display:flex;align-items:center;justify-content:center;overflow:hidden;border:0;border-radius:25px;background:linear-gradient(115deg,#ff4f91,#ffad42,#35c9b4,#7661e8,#ff4f91);background-size:300% 300%;animation:paperBannerFlow 12s ease-in-out infinite;box-shadow:0 12px 32px rgba(91,63,140,.24)}
+.paper-brand-card:before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,rgba(255,255,255,.15),transparent 38%,rgba(255,255,255,.12));pointer-events:none}
+@keyframes paperBannerFlow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
 .paper-brand-accent,.paper-brand-underline{display:none}
-.paper-brand-card .showcase-title{display:flex;align-items:center;justify-content:center;gap:12px;font-size:clamp(30px,5vw,46px);font-weight:950;letter-spacing:-1.2px;color:#fff;line-height:1.15;text-shadow:0 2px 8px rgba(40,20,70,.2)}
-.paper-brand-card .showcase-title .brandmark{width:44px;height:44px;font-size:24px;flex:none}
-.paper-brand-card .showcase-title img{width:44px;height:44px;object-fit:contain;border-radius:10px}
-.paper-brand-card p{margin:3px 0 0;color:#fff;font-size:clamp(14px,2vw,17px);font-weight:700;text-shadow:0 1px 5px rgba(40,20,70,.22)}
-@media(max-width:560px){.paper-brand-banner{padding:15px 4% 12px}.paper-brand-card{min-height:145px;padding:25px 12px;border-radius:19px}.paper-brand-card .showcase-title{font-size:32px;gap:9px}.paper-brand-card .showcase-title .brandmark,.paper-brand-card .showcase-title img{width:36px;height:36px}.paper-brand-card p{font-size:14px}}
+.paper-brand-layout{position:relative;z-index:1;width:100%;display:flex;align-items:center;justify-content:center;gap:28px}
+.paper-brand-logo{width:112px;height:112px;flex:0 0 112px;display:flex;align-items:center;justify-content:center;border-radius:24px;background:rgba(255,255,255,.94);border:3px solid rgba(255,255,255,.8);box-shadow:0 7px 22px rgba(37,20,70,.24);overflow:hidden}
+.paper-brand-logo .brandmark,.paper-brand-logo img{display:block;width:92px;height:92px;object-fit:contain;border-radius:14px;font-size:64px;line-height:92px;text-align:center}
+.paper-brand-copy{min-width:0;text-align:left}
+.paper-brand-card .showcase-title{display:block;font-size:clamp(32px,5vw,50px);font-weight:950;letter-spacing:-1.2px;color:#fff;line-height:1.12;text-shadow:0 2px 8px rgba(40,20,70,.25)}
+.paper-brand-card p{margin:9px 0 0;color:#fff;font-size:clamp(14px,2vw,18px);font-weight:750;text-shadow:0 1px 5px rgba(40,20,70,.25)}
+@media(max-width:560px){.paper-brand-banner{padding:15px 4% 12px}.paper-brand-card{min-height:145px;padding:18px 13px;border-radius:19px}.paper-brand-layout{gap:13px;justify-content:flex-start}.paper-brand-logo{width:76px;height:76px;flex-basis:76px;border-radius:17px}.paper-brand-logo .brandmark,.paper-brand-logo img{width:62px;height:62px;font-size:44px;line-height:62px}.paper-brand-copy{text-align:left}.paper-brand-card .showcase-title{font-size:clamp(25px,7vw,34px);letter-spacing:-.7px}.paper-brand-card p{font-size:13px;line-height:1.4;margin-top:7px}}
+@media(prefers-reduced-motion:reduce){.paper-brand-card{animation:none}}
 </style>
 
 </head>
 <body>
 <section class="paper-brand-banner" aria-label="Paper House">
   <div class="paper-brand-card">
-    <div class="paper-brand-accent" aria-hidden="true"><span></span><span></span><span></span></div>
-    <div class="showcase-title"><span id="brandIcon" class="brandmark">✏️</span><img id="brandLogo" class="hidden" alt="লোগো"><span id="brandName">Paper House</span></div>
-    <p>আপনার প্রতিদিনের রঙিন স্টেশনারি সঙ্গী</p>
-    <div class="paper-brand-underline" aria-hidden="true"></div>
+    <div class="paper-brand-layout">
+      <div class="paper-brand-logo"><span id="brandIcon" class="brandmark">✏️</span><img id="brandLogo" class="hidden" alt="লোগো"></div>
+      <div class="paper-brand-copy">
+        <div class="showcase-title"><span id="brandName">Paper House</span></div>
+        <p>আপনার প্রতিদিনের রঙিন স্টেশনারি সঙ্গী</p>
+      </div>
+    </div>
   </div>
 </section>
 <header class="nav"><div class="top-note">🎉 আপনার পছন্দের স্টেশনারি এখন এক জায়গায়</div><nav class="navlinks"><a href="#home">হোম</a><a href="#categories">ক্যাটাগরি</a><a href="#products">পণ্যসমূহ</a><button class="pill" type="button" id="customerNavOpen" onclick="document.getElementById('customerModal').classList.add('open')">কাস্টমার লগইন</button></nav></header>
