@@ -870,6 +870,48 @@ html body main #paperCutting .cut-submit{
 @media(prefers-reduced-motion:reduce){#paperHouseIntro *,#paperHouseIntro *:before{animation:none!important;transition:none!important}}
 </style>
 
+
+<style id="paper-house-changing-background">
+/* Full-page animated colorful background; keep product text/cards easy to read */
+html{min-height:100%;background:#eaf4ff}
+body{
+  min-height:100vh;
+  background:linear-gradient(120deg,#e6f4ff,#f2eaff,#fff0e8,#e4fff5,#fff2d9,#e9e8ff);
+  background-size:400% 400%;
+  animation:paperHouseBgShift 24s ease-in-out infinite;
+  isolation:isolate;
+}
+body:before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(ellipse at 12% 18%,rgba(255,116,173,.30),transparent 34%),
+    radial-gradient(ellipse at 88% 22%,rgba(77,170,255,.28),transparent 35%),
+    radial-gradient(ellipse at 50% 85%,rgba(80,218,176,.25),transparent 38%),
+    linear-gradient(125deg,rgba(255,213,100,.16),rgba(157,119,255,.18),rgba(255,145,190,.15));
+  background-size:180% 180%,180% 180%,180% 180%,300% 300%;
+  animation:paperHouseGlowShift 19s ease-in-out infinite alternate;
+}
+@keyframes paperHouseBgShift{
+  0%,100%{background-position:0% 50%}
+  25%{background-position:100% 15%}
+  50%{background-position:100% 100%}
+  75%{background-position:0% 85%}
+}
+@keyframes paperHouseGlowShift{
+  0%{background-position:0% 0%,100% 0%,50% 100%,0% 50%}
+  100%{background-position:100% 100%,0% 100%,100% 0%,100% 50%}
+}
+/* Slightly translucent navigation lets the changing color show through */
+body .nav{background:rgba(255,255,255,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+body .authbar{background:rgba(255,255,255,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+/* Keep the content legible while allowing the animated color to frame each section */
+body main{background:transparent}
+@media(prefers-reduced-motion:reduce){
+ body{animation:none;background:linear-gradient(125deg,#e6f4ff,#f2eaff,#fff0e8,#e4fff5)}
+ body:before{animation:none}
+}
+</style>
+
 </head>
 <body>
 
