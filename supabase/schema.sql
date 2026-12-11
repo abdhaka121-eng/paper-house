@@ -1,14 +1,15 @@
 -- Paper House database schema (run in Supabase SQL Editor)
 create extension if not exists pgcrypto;
 create table if not exists public.admin_users(user_id uuid primary key references auth.users(id) on delete cascade, created_at timestamptz default now());
-create table if not exists public.categories(id uuid primary key default gen_random_uuid(),name text not null unique,emoji text default '📦',sort_order int default 0,created_at timestamptz default now());
+create table if not exists public.categories(id uuid primary key default gen_random_uuid(),name text not null unique,emoji text default '📦',stock_unit text not null default 'পিস',sort_order int default 0,created_at timestamptz default now());
+alter table public.categories add column if not exists stock_unit text not null default 'পিস';
 create table if not exists public.products(id uuid primary key default gen_random_uuid(),name text not null,category_name text not null,price numeric(12,2) not null check(price>=0),emoji text default '📦',description text default '',image_url text default '',active boolean default true,created_at timestamptz default now(),updated_at timestamptz default now());
 create table if not exists public.site_settings(id int primary key check(id=1),site_name text not null default 'Paper House',logo_url text default '',whatsapp_enabled boolean not null default false,whatsapp_number text default '',updated_at timestamptz default now());
 alter table public.site_settings add column if not exists whatsapp_enabled boolean not null default false;
 alter table public.site_settings add column if not exists whatsapp_number text default '';
 create table if not exists public.orders(id bigint generated always as identity primary key,customer_name text not null,phone text not null,address text not null,note text default '',items jsonb not null,total numeric(12,2) not null check(total>=0),status text not null default 'pending' check(status in('pending','confirmed','shipped','delivered','cancelled')),created_at timestamptz default now());
 insert into public.site_settings(id,site_name) values(1,'Paper House') on conflict(id) do nothing;
-insert into public.categories(name,emoji,sort_order) values ('খাতা ও নোটবুক','📒',1),('কলম ও পেন্সিল','🖊️',2),('আর্ট সামগ্রী','🎨',3),('স্কুল সামগ্রী','🎒',4),('অফিস সামগ্রী','📎',5),('অন্যান্য','✨',6) on conflict(name) do nothing;
+insert into public.categories(name,emoji,stock_unit,sort_order) values ('কাগজ ও বোর্ড','📄','রিম',1),('খাতা ও নোটবুক','📒','পিস',2),('কলম ও পেন্সিল','🖊️','পিস',3),('আর্ট ও ক্রাফট','🎨','পিস',4),('স্কুল সামগ্রী','🎒','পিস',5),('অফিস স্টেশনারি','📎','পিস',6),('ফাইল ও ফোল্ডার','🗂️','পিস',7),('অন্যান্য','✨','পিস',8) on conflict(name) do nothing;
 alter table public.admin_users enable row level security;
 drop policy if exists "admin can read own membership" on public.admin_users;
 create policy "admin can read own membership" on public.admin_users for select using(auth.uid()=user_id);
