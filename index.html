@@ -1089,7 +1089,19 @@ const defaultCats=[['খাতা ও নোটবুক','📒'],['কলম �
 let products=JSON.parse(localStorage.getItem('ph_products')||'null')||defaults,categories=JSON.parse(localStorage.getItem('ph_categories')||'null')||defaultCats.map(x=>({name:x[0],emoji:x[1]})),settings=JSON.parse(localStorage.getItem('ph_settings')||'null')||{name:'Paper House',logo:''};
 const save=()=>{try{localStorage.setItem('ph_products',JSON.stringify(products));localStorage.setItem('ph_categories',JSON.stringify(categories));localStorage.setItem('ph_settings',JSON.stringify(settings))}catch(e){toast('স্টোরেজ পূর্ণ! ছোট ছবি ব্যবহার করুন।')}};
 function toast(s){let t=document.getElementById('toast');t.textContent=s;t.style.display='block';setTimeout(()=>t.style.display='none',2400)}
-window.showTab=function(id,btn){const admin=document.querySelector('#admin .admin');if(!admin)return;const target=document.getElementById(id);if(!target||!admin.contains(target))return;admin.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x===target));admin.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===btn));target.scrollIntoView({behavior:'smooth',block:'nearest'});};
+window.showTab=function(id,btn){
+ const root=document.getElementById('admin');
+ const target=document.getElementById(id);
+ if(!root||!target||!root.contains(target))return;
+ root.querySelectorAll('.panel').forEach(panel=>panel.classList.toggle('active',panel===target));
+ root.querySelectorAll('.tabs .tab').forEach(tab=>tab.classList.toggle('active',tab===btn));
+ if(!btn){
+  const tabs=Array.from(root.querySelectorAll('.tabs .tab'));
+  btn=tabs.find(tab=>(tab.getAttribute('onclick')||'').includes("'"+id+"'"));
+  if(btn)btn.classList.add('active');
+ }
+ target.scrollIntoView({behavior:'smooth',block:'nearest'});
+};
 function imageHTML(p){return p.image?'<img src="'+p.image+'" alt="'+esc(p.name)+'">':p.emoji||'📦'}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function render(){document.getElementById('brandName').textContent=settings.name;document.getElementById('footerName').textContent=settings.name;document.title=settings.name+' — রঙিন স্টেশনারি শপ';let logo=document.getElementById('brandLogo'),icon=document.getElementById('brandIcon');if(settings.logo){logo.src=settings.logo;logo.classList.remove('hidden');icon.classList.add('hidden')}else{logo.classList.add('hidden');icon.classList.remove('hidden')}
@@ -1118,7 +1130,7 @@ document.getElementById('settingsForm').onsubmit=e=>{e.preventDefault();settings
 <p id="customerAuthMessage" class="sub"></p><button class="secondary" type="button" data-close="customerModal">বন্ধ</button></div></div>
 <div class="modalback" id="productDetailModal"><div class="modal detail-modal"><h2 id="detailTitle">পণ্যের বিস্তারিত</h2><div class="detail-layout"><img id="detailImage" class="detail-image" alt="পণ্যের ছবি"><div><p id="detailDescription" class="detail-copy"></p><p id="detailStock" class="sub"></p><div id="detailPrices" class="price-options"></div><button class="primary" id="detailAddToCart" type="button">কার্টে যোগ করুন</button></div></div><p><button class="secondary" type="button" data-close="productDetailModal">বন্ধ</button></p></div></div>
 <div class="modalback" id="cartModal"><div class="modal"><h2>আপনার কার্ট 🛒</h2><div id="cartItems"></div><h3 id="cartTotal"></h3><form id="checkoutForm"><div class="field"><label>আপনার নাম</label><input id="buyerName" required></div><div class="field"><label>মোবাইল নম্বর</label><input id="buyerPhone" required inputmode="tel"></div><div class="field"><label>সম্পূর্ণ ঠিকানা</label><textarea id="buyerAddress" required rows="2"></textarea></div><div class="field"><label>অতিরিক্ত নির্দেশনা (ঐচ্ছিক)</label><textarea id="buyerNote" rows="2"></textarea></div><button class="primary">অর্ডার নিশ্চিত করুন</button> <button class="secondary" type="button" data-close="cartModal">বন্ধ</button></form></div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="backend.js?v=fix-products-state-1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="backend.js?v=admin-tabs-fix-1"></script>
 
 
 
