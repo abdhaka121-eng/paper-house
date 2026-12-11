@@ -1102,6 +1102,13 @@ window.showTab=function(id,btn){
  }
  target.scrollIntoView({behavior:'smooth',block:'nearest'});
 };
+// Capture tab taps directly so navigation still works if inline button handlers are blocked.
+document.querySelector('#admin .tabs')?.addEventListener('click',function(event){
+ const tab=event.target.closest('button.tab');
+ if(!tab)return;
+ const match=(tab.getAttribute('onclick')||'').match(/showTab\('([^']+)'/);
+ if(match)window.showTab(match[1],tab);
+},true);
 function imageHTML(p){return p.image?'<img src="'+p.image+'" alt="'+esc(p.name)+'">':p.emoji||'📦'}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function render(){document.getElementById('brandName').textContent=settings.name;document.getElementById('footerName').textContent=settings.name;document.title=settings.name+' — রঙিন স্টেশনারি শপ';let logo=document.getElementById('brandLogo'),icon=document.getElementById('brandIcon');if(settings.logo){logo.src=settings.logo;logo.classList.remove('hidden');icon.classList.add('hidden')}else{logo.classList.add('hidden');icon.classList.remove('hidden')}
