@@ -214,6 +214,123 @@
 }
 </style>
 
+
+<style>
+/* Paper House: vivid illuminated Paper World, visible flying sheets and 3D products */
+.paper-world-hero{
+  isolation:isolate;
+  background:linear-gradient(115deg,#21104f 0%,#432080 27%,#a52d91 54%,#e34f78 76%,#f39b39 100%);
+  background-size:350% 350%;
+  animation:phGlowGradient 12s ease-in-out infinite;
+  border:1px solid rgba(255,255,255,.28);
+  box-shadow:0 22px 55px rgba(42,17,91,.32),inset 0 1px 0 rgba(255,255,255,.22);
+}
+@keyframes phGlowGradient{
+  0%,100%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+}
+.paper-world-hero:before{
+  opacity:1;
+  background:
+    radial-gradient(ellipse at 78% 22%,rgba(255,215,89,.42),transparent 30%),
+    radial-gradient(ellipse at 18% 82%,rgba(39,220,220,.32),transparent 34%),
+    radial-gradient(ellipse at 55% 100%,rgba(255,91,173,.25),transparent 38%);
+  background-size:auto;
+}
+.paper-world-hero:after{
+  width:390px;height:390px;border-width:55px;
+  border-color:rgba(255,255,255,.13);
+  box-shadow:0 0 70px rgba(255,255,255,.12);
+}
+.paper-world-hero .eyebrow{
+  color:#ffe16b;
+  -webkit-text-fill-color:#ffe16b;
+  background:none;
+  filter:drop-shadow(0 2px 8px rgba(0,0,0,.25));
+}
+.paper-world-hero .moving-brandline span{
+  background:linear-gradient(90deg,#fff17a,#fff,#8fffe0,#ffb3e2,#fff17a);
+  background-size:250% auto;
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+.paper-world-hero h1{color:#fff;text-shadow:0 3px 18px rgba(20,8,52,.32)}
+.paper-world-hero p{color:#fff3ff;text-shadow:0 2px 8px rgba(20,8,52,.2)}
+.paper-world-hero .cta{
+  color:#24134d;
+  background:linear-gradient(100deg,#fff17a,#ffcb69);
+  box-shadow:0 8px 24px rgba(15,7,44,.3);
+}
+.paper-world-hero .cta:hover{box-shadow:0 13px 28px rgba(15,7,44,.4)}
+.paper-products-art{perspective:1000px;min-height:290px;overflow:visible}
+.paper-stack{
+  border:1px solid #fff;
+  box-shadow:0 28px 35px rgba(12,8,45,.38),0 0 30px rgba(255,255,255,.25);
+  animation:phStack3D 4.8s ease-in-out infinite;
+  transform-origin:50% 80%;
+}
+@keyframes phStack3D{
+  0%,100%{transform:translate3d(0,0,0) rotateX(5deg) rotateY(-10deg) rotateZ(-7deg)}
+  50%{transform:translate3d(-3px,-13px,18px) rotateX(-2deg) rotateY(9deg) rotateZ(-3deg)}
+}
+.exam-copy{
+  animation:phNotebook3D 5.2s ease-in-out infinite;
+  transform-origin:50% 85%;
+  filter:drop-shadow(0 22px 16px rgba(9,5,40,.4));
+}
+@keyframes phNotebook3D{
+  0%,100%{transform:translate3d(0,0,0) rotateX(0) rotateY(-8deg) rotateZ(8deg)}
+  50%{transform:translate3d(5px,-15px,20px) rotateX(5deg) rotateY(9deg) rotateZ(4deg)}
+}
+.paper-flight{
+  display:block!important;
+  opacity:1!important;
+  z-index:4;
+  width:58px;height:46px;
+  background:linear-gradient(145deg,#fff 0%,#fff 58%,#b9e8ff 100%);
+  border:1px solid rgba(255,255,255,.95);
+  box-shadow:0 12px 22px rgba(9,5,40,.34),0 0 18px rgba(255,255,255,.38);
+  animation:phPaperAcross 4.8s ease-in-out infinite;
+  will-change:transform;
+}
+.paper-flight:after{
+  content:"";position:absolute;right:0;top:0;width:15px;height:15px;
+  background:linear-gradient(135deg,#ffcf55,#ff8baf);
+  clip-path:polygon(0 0,100% 100%,100% 0);
+}
+@keyframes phPaperAcross{
+  0%{transform:translate3d(-24px,-32px,0) rotate(-24deg) scale(.72)}
+  25%{transform:translate3d(20px,24px,24px) rotate(18deg) scale(1.08)}
+  55%{transform:translate3d(-5px,72px,42px) rotate(-12deg) scale(.92)}
+  80%{transform:translate3d(28px,105px,12px) rotate(24deg) scale(1.12)}
+  100%{transform:translate3d(75px,145px,0) rotate(42deg) scale(.68)}
+}
+.flight-one{left:8%;top:8px;animation-duration:4.6s;animation-delay:-1.2s}
+.flight-two{right:8%;top:0;width:49px;height:39px;animation-duration:5.3s;animation-delay:-3.1s}
+.flight-three{left:43%;top:15px;width:39px;height:31px;animation-duration:4.2s;animation-delay:-2s}
+.flight-four{right:34%;top:2px;width:32px;height:26px;animation-duration:5.7s;animation-delay:-4.2s}
+.paper-sheet{
+  box-shadow:0 16px 26px rgba(9,5,40,.28),0 0 18px rgba(255,255,255,.25);
+  animation:phLooseSheet 4.2s ease-in-out infinite;
+}
+@keyframes phLooseSheet{
+  0%,100%{transform:translate3d(0,0,0) rotate(13deg)}
+  50%{transform:translate3d(-16px,-28px,35px) rotate(-8deg)}
+}
+.paper-sparkle{color:#fff17a;text-shadow:0 0 14px #fff}
+@media(max-width:560px){
+ .paper-world-hero{background-size:400% 400%}
+ .paper-products-art{min-height:220px}
+ .paper-flight{width:42px;height:34px}
+ .flight-two{width:37px;height:30px}
+ .flight-three{width:31px;height:25px}
+ .flight-four{width:26px;height:21px}
+}
+@media(prefers-reduced-motion:reduce){
+ .paper-world-hero,.paper-stack,.exam-copy,.paper-flight,.paper-sheet,.paper-sparkle{animation:none!important}
+}
+</style>
+
 </head>
 <body>
 <section class="paper-brand-banner" aria-label="Paper House">
