@@ -718,6 +718,36 @@
 .cut-status i{animation:cutPulse .7s ease-in-out infinite!important}
 @media(prefers-reduced-motion:reduce){.cut-machine,.cut-roller,.cut-paper-web,.cut-blade,.cut-infeed-roll,.cut-output,.cut-status i{animation:none!important}}
 </style>
+
+<style>
+/* Homepage finishing polish: airy spacing, clear actions, and responsive benefit links */
+.home-benefits{
+ width:90%;max-width:1250px;margin:-12px auto 42px;display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));gap:13px
+}
+.home-benefit{
+ min-width:0;display:flex;align-items:center;gap:12px;padding:17px 15px;
+ text-decoration:none;color:#253253;background:rgba(255,255,255,.92);
+ border:1px solid #e7edf7;border-radius:18px;
+ box-shadow:0 8px 24px rgba(47,75,125,.055);
+ transition:transform .2s,box-shadow .2s,border-color .2s
+}
+.home-benefit:hover{transform:translateY(-3px);box-shadow:0 13px 28px rgba(47,75,125,.11);border-color:#cbdcf5}
+.benefit-icon{width:43px;height:43px;flex:0 0 43px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#edf4ff,#f7edff);font-size:22px}
+.home-benefit b,.home-benefit small{display:block}
+.home-benefit b{font-size:14px;font-weight:850;line-height:1.35}
+.home-benefit small{margin-top:4px;color:#78849a;font-size:11px;line-height:1.4}
+.benefit-arrow{margin-left:auto;color:#8195b5;font-size:18px}
+.hero{border:1px solid rgba(255,255,255,.9)}
+.hero .cta{box-shadow:0 9px 22px rgba(35,94,170,.18)}
+.sectionhead{margin-bottom:22px}
+.cat{border:1px solid rgba(220,228,241,.65);transition:transform .2s,box-shadow .2s}
+.cat:hover{transform:translateY(-4px);box-shadow:0 12px 24px rgba(48,65,110,.09)}
+.toolbar input:focus,.toolbar select:focus,.field input:focus,.field textarea:focus,.field select:focus{outline:3px solid rgba(65,127,208,.13);border-color:#79a8e6}
+@media(max-width:900px){.home-benefits{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:34px}}
+@media(max-width:560px){.home-benefits{width:92%;gap:9px;margin:0 auto 30px}.home-benefit{padding:12px 10px;gap:8px;border-radius:15px}.benefit-icon{width:36px;height:36px;flex-basis:36px;font-size:19px;border-radius:11px}.home-benefit b{font-size:12px}.home-benefit small{font-size:10px}.benefit-arrow{font-size:15px}}
+</style>
+
 </head>
 <body>
 <section class="paper-brand-banner" aria-label="Paper House">
@@ -755,6 +785,13 @@
 <div class="paper-flight flight-one"></div><div class="paper-flight flight-two"></div><div class="paper-flight flight-three"></div><div class="paper-flight flight-four"></div>
 <div class="paper-flight flight-five"></div><div class="paper-flight flight-six"></div>
 <div class="factory-spark spark-one">✦</div><div class="factory-spark spark-two">✧</div></div></section>
+
+<section class="home-benefits" aria-label="Paper House shopping benefits">
+ <a class="home-benefit" href="#products"><span class="benefit-icon">🛍️</span><span><b>প্রয়োজনীয় স্টেশনারি</b><small>এক জায়গায় পছন্দের পণ্য</small></span><span class="benefit-arrow">↗</span></a>
+ <a class="home-benefit" href="#paperCutting"><span class="benefit-icon">✂️</span><span><b>কাস্টম পেপার কাটিং</b><small>নিজের মাপে কাটিংয়ের অনুরোধ</small></span><span class="benefit-arrow">↗</span></a>
+ <a class="home-benefit" href="#categories"><span class="benefit-icon">📚</span><span><b>সহজ ক্যাটাগরি</b><small>দ্রুত পণ্য খুঁজে নিন</small></span><span class="benefit-arrow">↗</span></a>
+ <a class="home-benefit" href="#products"><span class="benefit-icon">📦</span><span><b>স্টক দেখে বাছাই</b><small>পণ্যের তথ্য জেনে অর্ডার</small></span><span class="benefit-arrow">↗</span></a>
+</section>
 
 <section class="cut-studio" id="paperCutting">
  <div class="cut-studio-head">
