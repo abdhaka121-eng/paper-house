@@ -4,6 +4,7 @@
 const cfg=window.PAPER_HOUSE_CONFIG||{};
 const statusEl=()=>document.getElementById('backendStatus');
 let client=null,user=null,isAdmin=false,cart=JSON.parse(localStorage.getItem('ph_cart')||'[]');
+let currentDetailProduct=null;
 let whatsappSettings={enabled:false,number:''};
 const $=id=>document.getElementById(id);
 const money=n=>'৳'+Number(n||0).toLocaleString('bn-BD');
