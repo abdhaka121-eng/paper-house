@@ -52,8 +52,16 @@ async function init(){
 }
 async function loadPublicData(){
  const [pr,cr]=await Promise.all([client.from('products').select('*').order('created_at',{ascending:false}),client.from('categories').select('*').order('sort_order')]);
- if(!pr.error)products=(pr.data||[]).map(p=>({id:p.id,name:p.name,category:p.category_name,price:Number(p.retail_price??p.price??0),retailPrice:Number(p.retail_price??p.price??0),wholesalePrice:Number(p.wholesale_price??0),retailEnabled:p.retail_enabled??true,wholesaleEnabled:p.wholesale_enabled??false,emoji:p.emoji||'📦',description:p.description||'',image:p.image_url||'',stock:Number(p.stock_quantity??0)}));
- if(!cr.error&&cr.data?.length)categories=cr.data.map(c=>({id:c.id,name:c.name,emoji:c.emoji||'📦',unit:c.stock_unit||'পিস'}));
+ if(pr.error){
+  setStatus('পণ্য লোডে ডেটাবেস সমস্যা: '+pr.error.message);
+  try{const cached=JSON.parse(localStorage.getItem('ph_products')||'null');if(Array.isArray(cached)&&cached.length)products=cached}catch(e){}
+ }else if(pr.data?.length){
+  products=pr.data.map(p=>({id:p.id,name:p.name,category:p.category_name,price:Number(p.retail_price??p.price??0),retailPrice:Number(p.retail_price??p.price??0),wholesalePrice:Number(p.wholesale_price??0),retailEnabled:p.retail_enabled??true,wholesaleEnabled:p.wholesale_enabled??false,emoji:p.emoji||'📦',description:p.description||'',image:p.image_url||'',stock:Number(p.stock_quantity??0)}));
+ }else{
+  try{const cached=JSON.parse(localStorage.getItem('ph_products')||'null');if(Array.isArray(cached)&&cached.length){products=cached;setStatus('ডেটাবেসে পণ্য পাওয়া যায়নি; এই ডিভাইসে সংরক্ষিত পণ্য দেখানো হচ্ছে।')}}catch(e){}
+ }
+ if(cr.error){setStatus('ক্যাটাগরি লোডে সমস্যা: '+cr.error.message);try{const cached=JSON.parse(localStorage.getItem('ph_categories')||'null');if(Array.isArray(cached)&&cached.length)categories=cached}catch(e){}}
+ else if(cr.data?.length)categories=cr.data.map(c=>({id:c.id,name:c.name,emoji:c.emoji||'📦',unit:c.stock_unit||'পিস'}));
  render();$('siteName').value=settings.name;$('logoPreview').src=settings.logo||'';
 }
 async function checkAdmin(){
@@ -63,7 +71,7 @@ async function checkAdmin(){
  
  if(isAdmin){setStatus('অ্যাডমিন হিসেবে লগইন: '+user.email);await loadAdminData();loadWhatsAppSettingsForm();addOrdersTab();addStockTab();addCuttingOrdersTab()}
 }
-async function loadAdminData(){const {data}=await client.from('products').select('*').order('created_at',{ascending:false});if(data)products=data.map(p=>({id:p.id,name:p.name,category:p.category_name,price:Number(p.retail_price??p.price??0),retailPrice:Number(p.retail_price??p.price??0),wholesalePrice:Number(p.wholesale_price??0),retailEnabled:p.retail_enabled??true,wholesaleEnabled:p.wholesale_enabled??false,emoji:p.emoji||'📦',description:p.description||'',image:p.image_url||'',stock:Number(p.stock_quantity??0)}));const {data:c}=await client.from('categories').select('*').order('sort_order');if(c)categories=c.map(x=>({id:x.id,name:x.name,emoji:x.emoji||'📦',unit:x.stock_unit||'পিস'}));render()}
+async function loadAdminData(){const {data,error}=await client.from('products').select('*').order('created_at',{ascending:false});if(error){setStatus('অ্যাডমিন পণ্য লোডে সমস্যা: '+error.message);try{const cached=JSON.parse(localStorage.getItem('ph_products')||'null');if(Array.isArray(cached)&&cached.length)products=cached}catch(e){}}else if(data?.length)products=data.map(p=>({id:p.id,name:p.name,category:p.category_name,price:Number(p.retail_price??p.price??0),retailPrice:Number(p.retail_price??p.price??0),wholesalePrice:Number(p.wholesale_price??0),retailEnabled:p.retail_enabled??true,wholesaleEnabled:p.wholesale_enabled??false,emoji:p.emoji||'📦',description:p.description||'',image:p.image_url||'',stock:Number(p.stock_quantity??0)}));const {data:c,error:ce}=await client.from('categories').select('*').order('sort_order');if(ce){setStatus('ক্যাটাগরি লোডে সমস্যা: '+ce.message)}else if(c?.length)categories=c.map(x=>({id:x.id,name:x.name,emoji:x.emoji||'📦',unit:x.stock_unit||'পিস'}));render()}
 async function uploadImage(file,folder){
  if(!file)return null;if(!file.type.startsWith('image/'))throw Error('শুধু ছবি আপলোড করা যাবে');if(file.size>5*1024*1024)throw Error('ছবির সাইজ ৫ MB-এর কম হতে হবে');
  const ext=(file.name.split('.').pop()||'jpg').replace(/[^a-z0-9]/gi,'').toLowerCase()||'jpg',path=folder+'/'+crypto.randomUUID()+'.'+ext;
