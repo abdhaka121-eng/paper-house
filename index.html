@@ -846,29 +846,7 @@ html body main #paperCutting .cut-submit{
 </style>
 
 
-<style id="paper-house-intro-style">
-#paperHouseIntro{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;padding:24px;background:radial-gradient(circle at 18% 18%,#fff 0 2%,transparent 28%),linear-gradient(135deg,#eaf5ff 0%,#f6efff 48%,#fff0e7 100%);transition:opacity .75s ease,visibility .75s ease}
-#paperHouseIntro.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
-#paperHouseIntro .intro-glow{position:absolute;width:min(78vw,620px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#ffffffd9 0%,#ffffff65 42%,transparent 70%);animation:introGlow 3.5s ease-in-out infinite alternate}
-#paperHouseIntro .intro-content{position:relative;z-index:2;text-align:center;max-width:650px}
-#paperHouseIntro .intro-logo{width:clamp(94px,20vw,142px);height:clamp(94px,20vw,142px);margin:0 auto 20px;border:7px solid #fff;border-radius:32px;display:grid;place-items:center;background:linear-gradient(135deg,#ffd45c,#ff6caa 52%,#7955dc);box-shadow:0 20px 55px #57418a30;font-size:clamp(48px,10vw,76px);animation:introLogoIn .9s cubic-bezier(.2,.8,.2,1) both}
-#paperHouseIntro h1{margin:0;color:#292044;font-size:clamp(35px,8vw,64px);font-weight:950;letter-spacing:-1.8px;animation:introTextIn .8s .2s both}
-#paperHouseIntro .intro-tagline{margin:12px 0 0;color:#625a7b;font-size:clamp(15px,3vw,19px);font-weight:750;animation:introTextIn .8s .38s both}
-#paperHouseIntro .intro-enter{margin-top:28px;padding:13px 27px;border:0;border-radius:30px;color:white;background:linear-gradient(100deg,#245cae,#7650d5,#e15c9b);font-weight:850;font-size:15px;box-shadow:0 10px 24px #6047a83b;cursor:pointer;animation:introTextIn .8s .55s both}
-#paperHouseIntro .intro-hint{display:block;margin-top:12px;color:#817992;font-size:12px}
-#paperHouseIntro .intro-sheet{position:absolute;width:clamp(38px,8vw,78px);height:clamp(48px,10vw,94px);border-radius:5px 13px 5px 5px;box-shadow:0 13px 24px #4d467020;opacity:0;animation:introPaperFly 4.8s ease-in-out infinite}
-#paperHouseIntro .intro-sheet:after{content:"";position:absolute;right:0;top:0;border-style:solid;border-width:0 0 15px 15px;border-color:transparent transparent #ffffff99 transparent}
-#paperHouseIntro .sheet-a{left:12%;top:20%;background:linear-gradient(145deg,#ff9ab9,#ff5e91);transform:rotate(-22deg);animation-delay:-.4s}
-#paperHouseIntro .sheet-b{right:13%;top:17%;background:linear-gradient(145deg,#8bd9ff,#398de0);transform:rotate(18deg);animation-delay:-1.7s}
-#paperHouseIntro .sheet-c{left:17%;bottom:15%;background:linear-gradient(145deg,#ffe68b,#ffb33c);transform:rotate(15deg);animation-delay:-2.6s}
-#paperHouseIntro .sheet-d{right:16%;bottom:13%;background:linear-gradient(145deg,#b7f0d9,#36b995);transform:rotate(-16deg);animation-delay:-3.4s}
-@keyframes introPaperFly{0%,100%{opacity:0;translate:0 22px;rotate:0deg}18%,78%{opacity:.9}50%{translate:0 -18px;rotate:12deg}}
-@keyframes introLogoIn{from{opacity:0;transform:translateY(22px) scale(.72) rotate(-8deg)}to{opacity:1;transform:translateY(0) scale(1) rotate(0)}}
-@keyframes introTextIn{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
-@keyframes introGlow{from{transform:scale(.92);opacity:.7}to{transform:scale(1.08);opacity:1}}
-@media(max-width:560px){#paperHouseIntro .intro-sheet{width:42px;height:54px}#paperHouseIntro .sheet-a{left:5%;top:17%}#paperHouseIntro .sheet-b{right:5%;top:17%}#paperHouseIntro .sheet-c{left:7%;bottom:13%}#paperHouseIntro .sheet-d{right:7%;bottom:13%}}
-@media(prefers-reduced-motion:reduce){#paperHouseIntro *,#paperHouseIntro *:before{animation:none!important;transition:none!important}}
-</style>
+
 
 
 <style id="paper-house-changing-background">
@@ -1011,19 +989,7 @@ body main{background:transparent}
 </head>
 <body>
 
-<div id="paperHouseIntro" role="dialog" aria-modal="true" aria-label="Paper House স্বাগতম">
-  <div class="intro-glow" aria-hidden="true"></div>
-  <span class="intro-sheet sheet-a" aria-hidden="true"></span><span class="intro-sheet sheet-b" aria-hidden="true"></span><span class="intro-sheet sheet-c" aria-hidden="true"></span><span class="intro-sheet sheet-d" aria-hidden="true"></span>
-  <div class="intro-content">
-    <div class="intro-logo" aria-hidden="true">✏️</div>
-    <h1>Paper House</h1>
-    <p class="intro-tagline">YOUR IDEAS, OUR PAPER ✨</p>
-    <button class="intro-enter" id="paperHouseIntroEnter" type="button">ওয়েবসাইটে প্রবেশ করুন →</button>
-    <small class="intro-hint">আপনার সৃজনশীলতার রঙিন ঠিকানা</small>
-  </div>
-</div>
-
-<section class="paper-brand-banner" aria-label="Paper House">
+ aria-label="Paper House">
   <div class="paper-brand-card">
     <div class="paper-brand-layout">
       <div class="paper-brand-logo"><span id="brandIcon" class="brandmark">✏️</span><img id="brandLogo" class="hidden" alt="লোগো"></div>
@@ -1154,22 +1120,6 @@ document.getElementById('settingsForm').onsubmit=e=>{e.preventDefault();settings
 <div class="modalback" id="cartModal"><div class="modal"><h2>আপনার কার্ট 🛒</h2><div id="cartItems"></div><h3 id="cartTotal"></h3><form id="checkoutForm"><div class="field"><label>আপনার নাম</label><input id="buyerName" required></div><div class="field"><label>মোবাইল নম্বর</label><input id="buyerPhone" required inputmode="tel"></div><div class="field"><label>সম্পূর্ণ ঠিকানা</label><textarea id="buyerAddress" required rows="2"></textarea></div><div class="field"><label>অতিরিক্ত নির্দেশনা (ঐচ্ছিক)</label><textarea id="buyerNote" rows="2"></textarea></div><button class="primary">অর্ডার নিশ্চিত করুন</button> <button class="secondary" type="button" data-close="cartModal">বন্ধ</button></form></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="backend.js"></script>
 
-<script id="paper-house-intro-script">
-(function(){
-  var intro=document.getElementById('paperHouseIntro');
-  if(!intro)return;
-  var key='paperHouseIntroSeen';
-  try{if(sessionStorage.getItem(key)==='1'){intro.remove();return;}}catch(e){}
-  var closeIntro=function(){
-    if(!intro||intro.classList.contains('is-leaving'))return;
-    try{sessionStorage.setItem(key,'1');}catch(e){}
-    intro.classList.add('is-leaving');
-    window.setTimeout(function(){if(intro&&intro.parentNode)intro.parentNode.removeChild(intro);},800);
-  };
-  var enter=document.getElementById('paperHouseIntroEnter');
-  if(enter)enter.addEventListener('click',closeIntro);
-  window.setTimeout(closeIntro,6500);
-})();
-</script>
+
 
 </body></html>
