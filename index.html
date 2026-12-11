@@ -701,6 +701,21 @@
 @media(max-width:850px){.cut-studio{padding:22px}.cut-studio-grid{grid-template-columns:1fr}.cut-machine-card{min-height:360px}}
 @media(max-width:560px){.cut-studio{width:94%;padding:15px;margin-bottom:38px;border-radius:20px}.cut-machine-card{min-height:300px}.cut-machine{left:6%;right:5%;top:30%;height:48%}.cut-infeed-roll{width:62px;height:62px;left:3%}.cut-form-card{padding:17px}.cut-form-grid{grid-template-columns:1fr}.cut-field.full{grid-column:auto}.cut-size-row{gap:8px}}
 @media(prefers-reduced-motion:reduce){.cut-roller,.cut-paper-web,.cut-blade,.cut-infeed-roll,.cut-status i{animation:none!important}}
+
+/* More visible continuous industrial motion for the cutting machine */
+.cut-machine{transform-origin:50% 100%;animation:cutMachineRun .72s ease-in-out infinite alternate}
+@keyframes cutMachineRun{from{translate:0 0;filter:brightness(1)}to{translate:0 1px;filter:brightness(1.035)}}
+.cut-roller{animation:cutRoll 0.48s linear infinite!important}
+.cut-roller.two{animation-duration:.48s!important}
+.cut-paper-web{left:7%;right:7%;top:44%;height:15%;background:repeating-linear-gradient(180deg,#fff 0 13px,#dce4e7 14px 17px);background-size:100% 34px;animation:cutPaperFeed .9s linear infinite!important}
+@keyframes cutPaperFeed{from{transform:translateY(-24px);background-position:0 0}to{transform:translateY(24px);background-position:0 34px}}
+.cut-blade{animation:cutBlade .9s steps(1,end) infinite!important}
+@keyframes cutBlade{0%,55%,100%{transform:translateY(-1px)}62%,70%{transform:translateY(13px)}76%{transform:translateY(-1px)}}
+.cut-infeed-roll{animation:cutRollSpin 2.2s linear infinite!important}
+.cut-output{background:repeating-linear-gradient(180deg,#fff 0 5px,#dce2e5 6px 7px);animation:cutOutputAdvance 1.8s ease-in-out infinite}
+@keyframes cutOutputAdvance{0%,100%{translate:0 0}50%{translate:0 5px}}
+.cut-status i{animation:cutPulse .7s ease-in-out infinite!important}
+@media(prefers-reduced-motion:reduce){.cut-machine,.cut-roller,.cut-paper-web,.cut-blade,.cut-infeed-roll,.cut-output,.cut-status i{animation:none!important}}
 </style>
 </head>
 <body>
