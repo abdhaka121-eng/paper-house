@@ -6,6 +6,7 @@ const statusEl=()=>document.getElementById('backendStatus');
 let client=null,user=null,isAdmin=false,cart=JSON.parse(localStorage.getItem('ph_cart')||'[]');
 let currentDetailProduct=null,recoveredImageUrl='';
 let whatsappSettings={enabled:false,number:''};
+let settings={name:'Paper House',logo:''};
 const $=id=>document.getElementById(id);
 const money=n=>'৳'+Number(n||0).toLocaleString('bn-BD');
 const esc2=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
