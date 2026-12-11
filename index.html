@@ -376,6 +376,63 @@
 @media(prefers-reduced-motion:reduce){.factory-art *{animation:none!important}}
 </style>
 
+
+<style id="paper-house-factory-motion-v2">
+/* High-visibility, continuously moving Paper House factory scene */
+.factory-art{position:relative;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 50% 48%,#6742b9 0%,#32206f 42%,#17143e 76%,#10142e 100%);border:1px solid #ffffff40;border-radius:26px;box-shadow:inset 0 0 55px #ff7bca30,0 22px 48px #1c174b35}
+.factory-art:before{content:"";position:absolute;inset:-35%;z-index:0;pointer-events:none;background:conic-gradient(from 0deg,transparent 0 15%,#ffca6b20 20%,transparent 30% 48%,#5ee7ff24 55%,transparent 66% 82%,#ff66b320 90%,transparent);animation:factoryLightSweep 13s linear infinite}
+.factory-art:after{content:"";position:absolute;z-index:0;inset:0;pointer-events:none;background:radial-gradient(circle at 15% 18%,#fff 0 1px,transparent 2px),radial-gradient(circle at 82% 27%,#ffe58a 0 2px,transparent 3px),radial-gradient(circle at 68% 80%,#fff 0 1px,transparent 2px);background-size:73px 69px,111px 103px,89px 97px;animation:factoryStars 5s ease-in-out infinite alternate}
+.factory-halo{z-index:1;animation:factoryHaloPulse 3.4s ease-in-out infinite}
+.factory-building{z-index:3;transform-origin:50% 100%;animation:factoryBuildingBounce 4.2s ease-in-out infinite!important;filter:drop-shadow(0 0 15px #ffbc7b65)}
+.factory-roof{animation:roofGlow 2.8s ease-in-out infinite alternate}
+.factory-sign{animation:signFlash 2.2s ease-in-out infinite alternate}
+.factory-window{animation:windowGlow 1.8s ease-in-out infinite alternate}
+.window-two{animation-delay:.45s}.window-three{animation-delay:.9s}
+.factory-chimney i{animation:smokePuff 2.1s ease-out infinite!important}
+.factory-roll{transform-style:preserve-3d;transform-origin:center;animation:paperRollSpin 2.6s linear infinite!important}
+.roll-two{animation-duration:3.2s!important;animation-direction:reverse!important}
+.factory-gear{position:absolute;z-index:4;width:48px;height:48px;border-radius:50%;background:repeating-conic-gradient(#ffe27c 0deg 18deg,#db7a53 18deg 30deg);border:4px solid #fff1b4;box-shadow:0 0 0 4px #7b4cb9,0 7px 17px #09051f99;animation:gearSpin 3s linear infinite!important}
+.factory-gear:before{content:"";position:absolute;inset:12px;border-radius:50%;background:radial-gradient(circle,#fff 0 18%,#6d4a9e 21% 100%);border:3px solid #ffe7a1}
+.gear-left{left:26%;top:48%;width:43px;height:43px}
+.gear-right{right:24%;top:49%;width:34px;height:34px;animation-direction:reverse!important;animation-duration:2.1s!important}
+.factory-machine-wheel{position:absolute;z-index:4;left:47%;top:57%;width:40px;height:40px;border:7px dashed #fff0a8;border-radius:50%;background:radial-gradient(circle,#f5a65b 0 20%,#6a429c 23% 100%);box-shadow:0 0 16px #ffc96d99;animation:gearSpin 1.5s linear infinite!important}
+.factory-machine-wheel:after{content:"";position:absolute;left:50%;top:0;width:4px;height:100%;background:#fff0b5;transform:translateX(-50%)}
+.factory-conveyor{z-index:6}
+.conveyor-belt{animation:beltMove .48s linear infinite!important}
+.factory-conveyor i{animation:conveyorWheel .72s linear infinite!important}
+.factory-conveyor i:nth-of-type(2){animation-delay:-.24s!important}
+.factory-conveyor i:nth-of-type(3){animation-delay:-.48s!important}
+.conveyor-paper{animation:paperTravel 2.2s linear infinite!important}
+.factory-sheet{z-index:8;will-change:transform}
+.sheet-one{animation:sheetLaunch 3.5s ease-in-out infinite!important}
+.sheet-two{animation:sheetLaunch 4.1s ease-in-out -1.5s infinite!important}
+.sheet-three{animation:sheetLaunch 3.8s ease-in-out -2.6s infinite!important}
+.factory-art .paper-flight{z-index:9;animation:paperFlyAcross 3.8s ease-in-out infinite!important}
+.factory-art .flight-two{animation-delay:-1.3s!important}
+.factory-art .flight-three{animation-delay:-2.5s!important}
+.factory-art .flight-four{animation-delay:-.7s!important}
+.factory-spark{z-index:10;animation:sparkBurst 1.35s ease-in-out infinite!important}
+.factory-art .factory-building,.factory-art .factory-roll,.factory-art .factory-gear,.factory-art .factory-machine-wheel,.factory-art .conveyor-belt,.factory-art .conveyor-paper,.factory-art .factory-sheet,.factory-art .paper-flight,.factory-art .factory-spark,.factory-art .factory-chimney i{will-change:transform,opacity}
+@keyframes factoryLightSweep{to{transform:rotate(360deg)}}
+@keyframes factoryStars{from{opacity:.25}to{opacity:.95}}
+@keyframes factoryHaloPulse{0%,100%{opacity:.45;scale:.88}50%{opacity:1;scale:1.12}}
+@keyframes factoryBuildingBounce{0%,100%{transform:translateY(0) rotateY(-12deg) rotateX(3deg)}50%{transform:translateY(-11px) rotateY(8deg) rotateX(0deg)}}
+@keyframes roofGlow{from{filter:brightness(1)}to{filter:brightness(1.35)}}
+@keyframes signFlash{from{box-shadow:0 3px 8px #34154c44}to{box-shadow:0 0 18px #fff4a9}}
+@keyframes windowGlow{from{filter:brightness(.85)}to{filter:brightness(1.65)}}
+@keyframes smokePuff{0%{transform:translate(0,10px) scale(.3);opacity:0}20%{opacity:.8}100%{transform:translate(23px,-48px) scale(1.8);opacity:0}}
+@keyframes paperRollSpin{0%{transform:rotateY(0deg) rotateZ(-7deg)}100%{transform:rotateY(360deg) rotateZ(-7deg)}}
+@keyframes gearSpin{to{transform:rotate(360deg)}}
+@keyframes conveyorWheel{to{transform:rotate(360deg)}}
+@keyframes paperTravel{0%{transform:translateX(-65px) rotate(-8deg)}100%{transform:translateX(155px) rotate(12deg)}}
+@keyframes sheetLaunch{0%{transform:translate3d(0,35px,0) rotate(-28deg) scale(.7);opacity:0}18%{opacity:1}72%{opacity:1}100%{transform:translate3d(38px,-105px,35px) rotate(35deg) scale(1.08);opacity:0}}
+@keyframes paperFlyAcross{0%{transform:translate3d(-45px,65px,0) rotate(-35deg) scale(.65);opacity:0}18%{opacity:1}75%{opacity:1}100%{transform:translate3d(90px,-95px,45px) rotate(45deg) scale(1.15);opacity:0}}
+@keyframes sparkBurst{0%,100%{transform:scale(.55) rotate(0);opacity:.35}50%{transform:scale(1.35) rotate(35deg);opacity:1}}
+/* Keep the requested factory animation active even when device-level reduced motion is enabled. */
+@media(prefers-reduced-motion:reduce){.factory-art *{animation-duration:initial!important;animation-iteration-count:infinite!important;animation-name:initial!important}.factory-art:before{animation:factoryLightSweep 13s linear infinite!important}.factory-art:after{animation:factoryStars 5s ease-in-out infinite alternate!important}.factory-halo{animation:factoryHaloPulse 3.4s ease-in-out infinite!important}.factory-building{animation:factoryBuildingBounce 4.2s ease-in-out infinite!important}.factory-roof{animation:roofGlow 2.8s ease-in-out infinite alternate!important}.factory-sign{animation:signFlash 2.2s ease-in-out infinite alternate!important}.factory-window{animation:windowGlow 1.8s ease-in-out infinite alternate!important}.factory-chimney i{animation:smokePuff 2.1s ease-out infinite!important}.factory-roll{animation:paperRollSpin 2.6s linear infinite!important}.factory-gear,.factory-machine-wheel{animation:gearSpin 2s linear infinite!important}.conveyor-belt{animation:beltMove .48s linear infinite!important}.factory-conveyor i{animation:conveyorWheel .72s linear infinite!important}.conveyor-paper{animation:paperTravel 2.2s linear infinite!important}.factory-sheet{animation:sheetLaunch 3.5s ease-in-out infinite!important}.factory-art .paper-flight{animation:paperFlyAcross 3.8s ease-in-out infinite!important}.factory-spark{animation:sparkBurst 1.35s ease-in-out infinite!important}}
+@media(max-width:560px){.factory-art{min-height:275px;height:275px;padding:0;border-radius:18px}.factory-building{left:21%;top:34px;transform-origin:50% 100%;scale:.82}.factory-gear{width:34px;height:34px}.gear-left{left:27%;top:50%}.gear-right{right:23%;top:50%;width:29px;height:29px}.factory-machine-wheel{left:47%;top:59%;width:31px;height:31px}.factory-conveyor{left:3%;right:2%;bottom:12px}}
+</style>
+
 </head>
 <body>
 <section class="paper-brand-banner" aria-label="Paper House">
@@ -394,6 +451,7 @@
 <div class="factory-halo"></div>
 <div class="factory-building"><div class="factory-roof"></div><div class="factory-sign">PAPER HOUSE <span>✦</span></div><div class="factory-window window-one"></div><div class="factory-window window-two"></div><div class="factory-window window-three"></div><div class="factory-door"></div><div class="factory-chimney"><i></i></div></div>
 <div class="factory-roll roll-one"></div><div class="factory-roll roll-two"></div>
+<div class="factory-gear gear-left" aria-hidden="true"></div><div class="factory-gear gear-right" aria-hidden="true"></div><div class="factory-machine-wheel" aria-hidden="true"></div>
 <div class="factory-conveyor"><div class="conveyor-belt"></div><i></i><i></i><i></i><div class="conveyor-paper"></div></div>
 <div class="factory-sheet sheet-one"></div><div class="factory-sheet sheet-two"></div><div class="factory-sheet sheet-three"></div>
 <div class="paper-flight flight-one"></div><div class="paper-flight flight-two"></div><div class="paper-flight flight-three"></div><div class="paper-flight flight-four"></div>
