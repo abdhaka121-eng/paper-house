@@ -655,6 +655,7 @@
 .cut-studio-head h2{margin:12px 0 8px;color:#182b3c;font-size:clamp(25px,4vw,36px);letter-spacing:-.7px}
 .cut-studio-head p{margin:0;color:#607184;line-height:1.75}
 .cut-studio-grid{display:grid;grid-template-columns:1.04fr .96fr;gap:22px;align-items:stretch}
+.cut-machine-animation{display:block;width:100%;height:100%;min-height:440px;object-fit:cover;position:absolute;inset:0}
 .cut-machine-card{position:relative;min-height:440px;overflow:hidden;border-radius:21px;background:linear-gradient(145deg,#dce5eb,#aab9c4 46%,#718493);box-shadow:inset 0 1px 0 #fff,0 14px 30px #24394b22}
 .cut-factory-wall{position:absolute;inset:0;background:linear-gradient(180deg,#dfe6e9 0 22%,transparent 22%),repeating-linear-gradient(90deg,transparent 0 68px,#64778616 69px 71px),linear-gradient(180deg,transparent 0 72%,#64717b 72% 73%,#7c898e 73%);opacity:.85}
 .cut-factory-window{position:absolute;left:5%;top:7%;width:35%;height:22%;border:8px solid #75838a;background:linear-gradient(135deg,#a9c2ce,#dce5e8 48%,#93aab7);box-shadow:inset 0 0 20px #536c7c55}
@@ -762,14 +763,10 @@
   <p>নিজের প্রয়োজনমতো কাগজের সাইজ ও পরিমাণ দিন। আপনার কাটিংয়ের অনুরোধটি আমাদের কারখানায় পাঠানো হবে।</p>
  </div>
  <div class="cut-studio-grid">
-  <div class="cut-machine-card" role="img" aria-label="চলমান কাগজ কাটার মেশিনের দৃশ্য">
-   <div class="cut-factory-wall"></div><div class="cut-factory-window"></div><div class="cut-machine">
-    <div class="cut-machine-top"><span class="cut-machine-name">PAPER HOUSE • CUTTING LINE</span></div>
-    <div class="cut-control"></div><div class="cut-roller-bay"><div class="cut-roller one"></div><div class="cut-paper-web"></div><div class="cut-roller two"></div></div>
-    <div class="cut-blade"></div><div class="cut-output"></div><div class="cut-machine-feet"></div>
-   </div>
-   <div class="cut-infeed-roll"></div><div class="cut-floor"></div>
-   <div class="cut-status"><i></i> MACHINE RUNNING • PAPER FEED</div><div class="cut-machine-caption">Industrial cutting concept visual</div>
+  <div class="cut-machine-card" role="img" aria-label="Paper House কারখানার কাগজ কাটিং মেশিনের ধারাবাহিক অ্যানিমেশন">
+   <img class="cut-machine-animation" src="paper-house-cutting-optimized.gif" alt="কাগজের রোল মেশিনে প্রবেশ, কাটিং এবং কাটা কাগজ কনভেয়রে বের হওয়ার অ্যানিমেশন" loading="lazy">
+   <div class="cut-status"><i></i> MACHINE RUNNING • PAPER FEED • CUTTING • STACKING</div>
+   <div class="cut-machine-caption">PAPER HOUSE • CONTINUOUS CUTTING LINE</div>
   </div>
   <div class="cut-form-card">
    <h3>কাগজ কাটিং অর্ডার</h3><p class="sub">সহজে মাপ নির্বাচন করুন — সব মাপ সেন্টিমিটারে (CM)।</p>
