@@ -331,6 +331,51 @@
 }
 </style>
 
+
+<style>
+/* 3D Paper Factory hero scene; retains the vivid animated gradient */
+.factory-art{height:310px;min-height:310px;perspective:1000px;isolation:isolate}
+.factory-halo{position:absolute;width:270px;height:270px;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,231,130,.42),rgba(255,255,255,.08) 55%,transparent 72%);filter:blur(2px)}
+.factory-building{position:absolute;z-index:2;left:21%;top:34px;width:220px;height:165px;border:3px solid rgba(255,255,255,.9);border-radius:12px 12px 7px 7px;background:linear-gradient(145deg,#ffb84e,#f16b8d 58%,#8b58d9);box-shadow:0 24px 35px rgba(12,5,48,.38),inset 0 5px 12px rgba(255,255,255,.35);transform:rotateY(-12deg) rotateX(3deg);animation:factoryBob 5s ease-in-out infinite}
+.factory-roof{position:absolute;left:-13px;right:-13px;top:-20px;height:28px;background:linear-gradient(90deg,#ffe27a,#ff8c69);clip-path:polygon(5% 0,95% 0,100% 100%,0 100%);border-radius:5px;box-shadow:0 7px 10px #14082c55}
+.factory-sign{position:absolute;top:12px;left:12px;right:12px;padding:5px 2px;border-radius:5px;background:#fff4c8;color:#583276;font-size:12px;font-weight:1000;letter-spacing:1px;box-shadow:0 3px 8px #34154c44}
+.factory-sign span{color:#ef6590}
+.factory-window{position:absolute;top:58px;width:42px;height:48px;border:4px solid #fff2d5;border-radius:5px;background:linear-gradient(135deg,#5be0db,#3778bb);box-shadow:inset 0 0 12px #152b6c55}
+.window-one{left:15px}.window-two{left:86px}.window-three{right:15px}
+.factory-door{position:absolute;bottom:0;left:86px;width:45px;height:49px;border:3px solid #fff2d5;border-bottom:0;border-radius:6px 6px 0 0;background:linear-gradient(90deg,#56377d,#30215e)}
+.factory-chimney{position:absolute;right:22px;top:-57px;width:25px;height:48px;border:3px solid #fff;background:linear-gradient(90deg,#ffdc7a,#f17b78);border-radius:4px 4px 0 0}
+.factory-chimney:before{content:"";position:absolute;left:-6px;top:-5px;width:31px;height:8px;border-radius:4px;background:#fff0bd}
+.factory-chimney i{position:absolute;left:0;top:-35px;width:22px;height:24px;border-radius:50%;background:#ffffff66;filter:blur(5px);animation:smokeRise 2.6s ease-out infinite}
+@keyframes smokeRise{0%{transform:translate(0,10px) scale(.45);opacity:0}35%{opacity:.8}100%{transform:translate(12px,-22px) scale(1.4);opacity:0}}
+.factory-roll{position:absolute;z-index:3;bottom:42px;width:42px;height:92px;border-radius:22px;background:repeating-linear-gradient(90deg,#fff 0 5px,#d8e8ff 6px 8px);border:3px solid #fff;box-shadow:0 13px 20px #11072e66}
+.factory-roll:after{content:"";position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:#f5c6df;border:4px solid #fff;box-shadow:0 0 0 3px #9b77cf}
+.roll-one{left:8%;transform:rotate(-18deg);animation:rollTurn 5s ease-in-out infinite}
+.roll-two{right:5%;bottom:52px;height:78px;transform:rotate(16deg);animation:rollTurn 5.7s ease-in-out infinite reverse}
+@keyframes rollTurn{0%,100%{translate:0 0;rotate:-8deg}50%{translate:0 -9px;rotate:8deg}}
+.factory-conveyor{position:absolute;z-index:4;left:7%;right:2%;bottom:13px;height:45px;transform:skewY(-7deg);border-radius:9px;background:linear-gradient(180deg,#ffcb68,#d96b78 45%,#683e9e);box-shadow:0 14px 18px #10072e66;border:2px solid #ffe5a2}
+.conveyor-belt{position:absolute;left:4px;right:4px;top:5px;height:23px;border-radius:6px;background:repeating-linear-gradient(90deg,#34275e 0 17px,#7160a2 18px 22px);background-size:40px 100%;animation:beltMove 1.1s linear infinite}
+@keyframes beltMove{to{background-position:40px 0}}
+.factory-conveyor i{position:absolute;bottom:-8px;width:17px;height:17px;border-radius:50%;background:linear-gradient(135deg,#fff,#7c65a8);border:3px solid #4a326f}
+.factory-conveyor i:nth-of-type(1){left:12%}.factory-conveyor i:nth-of-type(2){left:48%}.factory-conveyor i:nth-of-type(3){right:12%}
+.conveyor-paper{position:absolute;z-index:2;left:34%;top:-18px;width:62px;height:39px;border-radius:3px;background:linear-gradient(135deg,#fff,#d9f6ff);border:2px solid white;box-shadow:0 5px 12px #160b3b55;animation:paperOnBelt 3.3s ease-in-out infinite}
+@keyframes paperOnBelt{0%,100%{transform:translateX(-22px) rotate(-8deg)}50%{transform:translateX(70px) rotate(9deg)}}
+.factory-sheet{position:absolute;z-index:5;width:46px;height:58px;background:linear-gradient(145deg,#fff,#bcecff);border:2px solid #fff;border-radius:3px;box-shadow:0 9px 16px #130a3d55}
+.factory-sheet:after{content:"";position:absolute;right:0;top:0;border-style:solid;border-width:0 0 13px 13px;border-color:transparent transparent #ffcf6c transparent}
+.sheet-one{left:13%;top:12px;animation:factoryFly 4.4s ease-in-out infinite}
+.sheet-two{right:10%;top:23px;animation:factoryFly 5s ease-in-out -1.8s infinite}
+.sheet-three{right:32%;top:4px;width:34px;height:44px;animation:factoryFly 4.8s ease-in-out -3s infinite}
+@keyframes factoryFly{0%,100%{transform:translate3d(0,0,0) rotate(-18deg)}50%{transform:translate3d(17px,30px,35px) rotate(22deg)}}
+.factory-art .paper-flight{z-index:6;animation:factoryFlight 4.8s ease-in-out infinite}
+@keyframes factoryFlight{0%{transform:translate(-18px,-20px) rotate(-25deg) scale(.7)}50%{transform:translate(22px,62px) rotate(18deg) scale(1.1)}100%{transform:translate(55px,125px) rotate(40deg) scale(.65)}}
+.factory-art .flight-one{left:4%;top:5px}.factory-art .flight-two{right:3%;top:2px;animation-delay:-2.4s}.factory-art .flight-three{left:48%;top:0;animation-delay:-1.3s}.factory-art .flight-four{right:39%;top:30px;animation-delay:-3.2s}
+.factory-spark{position:absolute;z-index:7;color:#fff17a;font-size:27px;text-shadow:0 0 14px #fff;animation:sparkPulse 2s ease-in-out infinite}
+.spark-one{right:2%;top:48%}.spark-two{left:4%;top:43%;animation-delay:-1s}
+@keyframes factoryBob{0%,100%{translate:0 0;rotate:-1deg}50%{translate:0 -9px;rotate:1deg}}
+@media(max-width:850px){.factory-building{left:22%;transform:scale(.9) rotateY(-12deg)}}
+@media(max-width:560px){.factory-art{height:250px;min-height:250px;max-width:350px;margin:8px auto 0}.factory-building{left:20%;top:27px;transform:scale(.78) rotateY(-12deg);transform-origin:top center}.factory-roll{bottom:37px;width:34px;height:72px}.roll-two{bottom:47px}.factory-conveyor{bottom:10px;height:37px}.factory-sheet{width:35px;height:45px}.factory-sheet:after{border-width:0 0 10px 10px}.factory-spark{font-size:21px}}
+@media(prefers-reduced-motion:reduce){.factory-art *{animation:none!important}}
+</style>
+
 </head>
 <body>
 <section class="paper-brand-banner" aria-label="Paper House">
@@ -345,7 +390,15 @@
   </div>
 </section>
 <header class="nav"><div class="top-note">🎉 আপনার পছন্দের স্টেশনারি এখন এক জায়গায়</div><nav class="navlinks"><a href="#home">হোম</a><a href="#categories">ক্যাটাগরি</a><a href="#products">পণ্যসমূহ</a><button class="pill" type="button" id="customerNavOpen" onclick="document.getElementById('customerModal').classList.add('open')">কাস্টমার লগইন</button></nav></header>
-<main id="home"><section class="hero paper-world-hero"><div class="hero-copy"><div class="eyebrow moving-brandline"><span>YOUR IDEAS, OUR PAPER ✨</span></div><h1>সাদা কাগজেই শুরু হোক নতুন সব স্বপ্নের আঁকিবুঁকি!</h1><p>স্কুল-কলেজের পরীক্ষার খাতা, A4 অফসেট পেপার ও মানসম্মত কাগজের নির্ভরযোগ্য ঠিকানা—Paper House।</p><a class="cta" href="#products">পণ্য দেখুন →</a></div><div class="heroart paper-products-art" aria-label="A4 অফসেট পেপার ও পরীক্ষার খাতা"><div class="paper-flight flight-one"></div><div class="paper-flight flight-two"></div><div class="paper-flight flight-three"></div><div class="paper-flight flight-four"></div><div class="paper-stack"><span></span><span></span><span></span><b>A4</b><small>OFFSET PAPER</small></div><div class="exam-copy"><div class="copy-cover">পরীক্ষার<br>খাতা</div><div class="copy-pages"></div></div><div class="paper-sheet"></div><div class="paper-sparkle sparkle-one">✦</div><div class="paper-sparkle sparkle-two">✧</div></div></section>
+<main id="home"><section class="hero paper-world-hero"><div class="hero-copy"><div class="eyebrow moving-brandline"><span>YOUR IDEAS, OUR PAPER ✨</span></div><h1>সাদা কাগজেই শুরু হোক নতুন সব স্বপ্নের আঁকিবুঁকি!</h1><p>স্কুল-কলেজের পরীক্ষার খাতা, A4 অফসেট পেপার ও মানসম্মত কাগজের নির্ভরযোগ্য ঠিকানা—Paper House।</p><a class="cta" href="#products">পণ্য দেখুন →</a></div><div class="heroart paper-products-art factory-art" aria-label="3D কাগজ তৈরির কারখানা">
+<div class="factory-halo"></div>
+<div class="factory-building"><div class="factory-roof"></div><div class="factory-sign">PAPER HOUSE <span>✦</span></div><div class="factory-window window-one"></div><div class="factory-window window-two"></div><div class="factory-window window-three"></div><div class="factory-door"></div><div class="factory-chimney"><i></i></div></div>
+<div class="factory-roll roll-one"></div><div class="factory-roll roll-two"></div>
+<div class="factory-conveyor"><div class="conveyor-belt"></div><i></i><i></i><i></i><div class="conveyor-paper"></div></div>
+<div class="factory-sheet sheet-one"></div><div class="factory-sheet sheet-two"></div><div class="factory-sheet sheet-three"></div>
+<div class="paper-flight flight-one"></div><div class="paper-flight flight-two"></div><div class="paper-flight flight-three"></div><div class="paper-flight flight-four"></div>
+<div class="factory-spark spark-one">✦</div><div class="factory-spark spark-two">✧</div>
+</div></section>
 <section class="section" id="categories"><div class="sectionhead"><div><h2>ক্যাটাগরি ঘুরে দেখুন 🌈</h2><p class="sub">আপনার প্রয়োজনীয় পণ্যটি খুঁজে নিন</p></div></div><div class="categories" id="categoryGrid"></div></section>
 <section class="section" id="products"><div class="sectionhead"><div><h2>আমাদের পণ্যসমূহ 🛍️</h2><p class="sub">পছন্দের পণ্য বেছে নিন</p></div></div><div class="toolbar"><input id="search" placeholder="পণ্যের নাম লিখে খুঁজুন..." oninput="renderProducts()"><select id="filter" onchange="renderProducts()"><option value="">সব ক্যাটাগরি</option></select></div><div class="products" id="productGrid"></div></section></main>
 <section class="adminwrap" id="admin"><div class="admin"><div class="adminhead"><div><h2>⚙️ অ্যাডমিন ড্যাশবোর্ড</h2><p class="sub">ওয়েবসাইট ও পণ্য নিজের মতো সাজান</p></div><span class="tag">ADMIN PANEL</span></div><div class="tabs"><button class="tab active" onclick="showTab('productsAdmin',this)">পণ্য ম্যানেজ</button><button class="tab" onclick="showTab('categoriesAdmin',this)">ক্যাটাগরি</button><button class="tab" onclick="showTab('settingsAdmin',this)">সাইট সেটিংস</button><button class="tab" onclick="showTab('whatsappAdmin',this)">WhatsApp সেটিংস</button></div>
