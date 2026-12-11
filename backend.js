@@ -140,7 +140,7 @@ function addRecoveredImagesTab(){
  b.className='tab';b.textContent='পুরোনো ছবি';b.onclick=()=>{showTab('recoveredImagesAdmin',b);loadRecoveredImages()};
  tabs.appendChild(b);
  const panel=document.createElement('div');panel.className='panel';panel.id='recoveredImagesAdmin';
- panel.innerHTML='<h3>🖼️ পুরোনো পণ্যের ছবি</h3><p class="sub">Storage-এ থাকা আগের ছবিগুলো এখানে দেখা যাবে। ছবি নির্বাচন করে পণ্যের নাম, ক্যাটাগরি, দাম ও স্টক পূরণ করে সংরক্ষণ করুন।</p><div id="recoveredImagesList">ছবি খোঁজা হচ্ছে…</div>';
+ panel.innerHTML='<style>.recovered-image-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}.recovered-image-card{border:1px solid #e5e1ed;border-radius:12px;padding:9px;min-width:0}.recovered-image-card img{width:100%;height:125px;object-fit:contain;background:#fff;border-radius:8px}.recovered-image-card p{font-size:12px;overflow-wrap:anywhere}.recovered-image-card button{width:100%;white-space:normal}</style><h3>🖼️ পুরোনো পণ্যের ছবি</h3><p class="sub">Storage-এ থাকা আগের ছবিগুলো এখানে দেখা যাবে। ছবি নির্বাচন করে পণ্যের নাম, ক্যাটাগরি, দাম ও স্টক পূরণ করে সংরক্ষণ করুন।</p><div id="recoveredImagesList">ছবি খোঁজা হচ্ছে…</div>';
  document.querySelector('.admin').appendChild(panel);
  loadRecoveredImages();
 }
