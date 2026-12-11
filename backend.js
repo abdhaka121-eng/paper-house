@@ -3,7 +3,7 @@
 'use strict';
 const cfg=window.PAPER_HOUSE_CONFIG||{};
 const statusEl=()=>document.getElementById('backendStatus');
-let client=null,user=null,isAdmin=false,cart=JSON.parse(localStorage.getItem('ph_cart')||'[]');
+let client=null,user=null,isAdmin=false,products=[],categories=[],cart=JSON.parse(localStorage.getItem('ph_cart')||'[]');
 let currentDetailProduct=null,recoveredImageUrl='';
 let whatsappSettings={enabled:false,number:''};
 let settings={name:'Paper House',logo:''};
