@@ -106,3 +106,6 @@ begin
 end; $$;
 revoke all on function public.adjust_paper_house_stock(uuid,numeric) from public;
 grant execute on function public.adjust_paper_house_stock(uuid,numeric) to authenticated;
+
+-- Ensure the paper category exists and always uses ream.
+insert into public.categories(name,emoji,sort_order,stock_unit) values('কাগজ','📄',0,'রিম') on conflict(name) do update set stock_unit='রিম';
