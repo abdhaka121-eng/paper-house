@@ -64,8 +64,10 @@ async function loadPublicData(){
  if(cr.error){setStatus('ক্যাটাগরি লোডে সমস্যা: '+cr.error.message);try{const cached=JSON.parse(localStorage.getItem('ph_categories')||'null');if(Array.isArray(cached)&&cached.length)categories=cached}catch(e){}}
  else if(cr.data?.length)categories=cr.data.map(c=>({id:c.id,name:c.name,emoji:c.emoji||'📦',unit:c.stock_unit||'পিস'}));
  else {
+  const defaults=[{name:'কাগজ ও বোর্ড',emoji:'📄',unit:'রিম'},{name:'খাতা ও নোটবুক',emoji:'📒',unit:'পিস'},{name:'কলম ও পেন্সিল',emoji:'🖊️',unit:'পিস'},{name:'আর্ট ও ক্রাফট',emoji:'🎨',unit:'পিস'},{name:'স্কুল সামগ্রী',emoji:'🎒',unit:'পিস'},{name:'অফিস স্টেশনারি',emoji:'📎',unit:'পিস'},{name:'ফাইল ও ফোল্ডার',emoji:'🗂️',unit:'পিস'},{name:'অন্যান্য',emoji:'✨',unit:'পিস'}];
   const names=[...new Set(products.map(p=>String(p.category||'').trim()).filter(Boolean))];
-  categories=names.map((name,i)=>({id:'derived-'+i,name,emoji:'📦',unit:name.includes('কাগজ')?'রিম':'পিস'}));
+  names.forEach(name=>{if(!defaults.some(c=>c.name===name))defaults.push({name,emoji:'📦',unit:name.includes('কাগজ')?'রিম':'পিস'})});
+  categories=defaults.map((c,i)=>({id:'derived-'+i,...c}));
  }
  render();$('siteName').value=settings.name;$('logoPreview').src=settings.logo||'';
 }
