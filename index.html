@@ -181,6 +181,39 @@
 }
 </style>
 
+
+<style>
+/* Combined animation: gentle 3D product motion + flying paper + flowing gradient */
+.paper-world-hero{
+  background:linear-gradient(120deg,#e7f4ff,#f5efff,#fff0e8,#e6fff6);
+  background-size:300% 300%;
+  animation:paperWorldColors 18s ease-in-out infinite;
+}
+@keyframes paperWorldColors{
+  0%,100%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+}
+.paper-stack{animation:paperStackFloat 5.8s ease-in-out infinite;transform-origin:50% 75%}
+.exam-copy{animation:examCopyFloat 6.4s ease-in-out infinite;transform-origin:50% 80%}
+@keyframes paperStackFloat{
+  0%,100%{translate:0 0;rotate:-7deg}
+  50%{translate:0 -9px;rotate:-4deg}
+}
+@keyframes examCopyFloat{
+  0%,100%{translate:0 0;rotate:8deg}
+  50%{translate:0 -12px;rotate:5deg}
+}
+.paper-flight{animation-duration:6s}
+.flight-one{animation-delay:-1s}
+.flight-two{animation-delay:-3.4s}
+.flight-three{animation-delay:-2.2s}
+.flight-four{animation-delay:-4.5s}
+.paper-sheet{animation-duration:5.5s}
+@media(prefers-reduced-motion:reduce){
+ .paper-world-hero,.paper-stack,.exam-copy,.paper-flight,.paper-sheet,.paper-sparkle{animation:none!important}
+}
+</style>
+
 </head>
 <body>
 <section class="paper-brand-banner" aria-label="Paper House">
