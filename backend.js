@@ -110,7 +110,7 @@ function render(){
  f.value=categories.some(c=>String(c.name||'')===old)?old:'';
  renderProducts();
  $('pCategory').innerHTML=categories.map(c=>'<option value="'+esc2(String(c.name||''))+'">'+esc2(c.name||'')+'</option>').join('');
- if(isAdmin){$('adminProducts').innerHTML=products.map(p=>'<tr><td>'+(p.image?'<img class="smallimg" src="'+esc2(p.image)+'">':esc2(p.emoji))+'</td><td>'+esc2(p.name)+'</td><td>'+esc2(p.category)+'</td><td>'+money(p.price)+'</td><td>'+Number(p.stock||0).toLocaleString('bn-BD')+' '+esc2(unitFor(p.category))+'</td><td><button class="secondary" onclick="window.PH.edit(\''+String(p.id)+'\')">এডিট</button> <button class="danger" onclick="window.PH.del(\''+String(p.id)+'\')">মুছুন</button></td></tr>').join('')||'<tr><td colspan="6">কোনো পণ্য নেই</td></tr>';
+ if(isAdmin){$('adminProducts').innerHTML=products.map(p=>'<tr><td>'+(p.image?'<img class="smallimg" src="'+esc2(p.image)+'">':esc2(p.emoji))+'</td><td>'+esc2(p.name)+'</td><td>'+esc2(p.category)+'</td><td>'+money(p.price)+'</td><td>'+Number(p.stock||0).toLocaleString('bn-BD')+' '+esc2(unitFor(p.category))+'</td><td><button type="button" class="secondary" data-product-edit="'+esc2(String(p.id))+'">এডিট</button> <button type="button" class="danger" data-product-delete="'+esc2(String(p.id))+'">মুছুন</button></td></tr>').join('')||'<tr><td colspan="6">কোনো পণ্য নেই</td></tr>';
  $('adminCategories').innerHTML=categories.map(c=>'<p>'+esc2(c.emoji)+' '+esc2(c.name)+' — '+esc2(c.unit||'পিস')+' <button class="danger" onclick="window.PH.delCat(\''+String(c.id||'')+'\')">মুছুন</button></p>').join('')}
  $('year').textContent=new Date().getFullYear();drawCart();
 }
@@ -162,6 +162,17 @@ window.PH={
   await loadAdminData();msg('ক্যাটাগরি মুছে ফেলা হয়েছে');
  },
 };
+// Delegated admin product actions: reliable on mobile browsers and dynamically rendered rows.
+const adminProductsBody=$('adminProducts');
+if(adminProductsBody&&!adminProductsBody.dataset.productActionsReady){
+ adminProductsBody.dataset.productActionsReady='1';
+ adminProductsBody.addEventListener('click',event=>{
+  const deleteButton=event.target.closest('[data-product-delete]');
+  const editButton=event.target.closest('[data-product-edit]');
+  if(deleteButton){event.preventDefault();event.stopPropagation();window.PH.del(deleteButton.getAttribute('data-product-delete'));return}
+  if(editButton){event.preventDefault();event.stopPropagation();window.PH.edit(editButton.getAttribute('data-product-edit'))}
+ });
+}
 function saveCart(){localStorage.setItem('ph_cart',JSON.stringify(cart));drawCart()}
 function drawCart(){if(!$('cartCount'))return;$('cartCount').textContent=cart.reduce((s,x)=>s+x.qty,0);const lines=cart.map(x=>{const p=products.find(y=>String(y.id)===String(x.id));return p?{...p,qty:x.qty,unit_price:Number(x.unit_price??p.retailPrice??p.price),price_type:x.price_type||'retail'}:null}).filter(Boolean);$('cartItems').innerHTML=lines.map(p=>'<div class="orderrow"><b>'+esc2(p.name)+'</b> ('+(p.price_type==='wholesale'?'পাইকারি':'খুচরা')+') × '+p.qty+' '+esc2(unitFor(p.category))+' — '+money(p.unit_price*p.qty)+' <button class="danger" onclick="window.PH.removeCart(\''+String(p.id)+'\')">বাদ দিন</button></div>').join('')||'<p class="sub">কার্ট খালি।</p>';$('cartTotal').textContent='মোট: '+money(lines.reduce((s,p)=>s+p.unit_price*p.qty,0))}
 window.PH.removeCart=id=>{cart=cart.filter(x=>String(x.id)!==String(id));saveCart();drawCart()};
