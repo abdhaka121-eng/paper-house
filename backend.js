@@ -292,12 +292,40 @@ async function loadCustomerManagement(){
  const host=$('customerAdminList');if(!host||!client)return;
  host.textContent='কাস্টমার তালিকা লোড হচ্ছে…';
  try{
-  const {data,error}=await client.from('customer_profiles').select('user_id,full_name,email,phone,created_at').order('created_at',{ascending:false}).limit(5000);
-  if(error)throw error;
-  customerManagementRows=(data||[]).map(c=>({name:c.full_name||'',email:c.email||'',phone:c.phone||'',created_at:c.created_at}));
+  const [profilesResult,ordersResult]=await Promise.all([
+   client.from('customer_profiles').select('user_id,full_name,email,phone,created_at').order('created_at',{ascending:false}).limit(5000),
+   client.from('orders').select('customer_user_id,customer_name,phone,created_at').order('created_at',{ascending:false}).limit(5000)
+  ]);
+  const profiles=profilesResult.data||[];
+  const orders=ordersResult.data||[];
+  if(profilesResult.error&&!ordersResult.error)throw profilesResult.error;
+  if(profilesResult.error&&ordersResult.error)throw profilesResult.error;
+  const byUser=new Map(),byPhone=new Map();
+  const phoneKey=v=>String(v||'').replace(/\\D/g,'').replace(/^880/,'0');
+  profiles.forEach(c=>{
+   const row={user_id:c.user_id||'',name:c.full_name||'',email:c.email||'',phone:c.phone||'',created_at:c.created_at,order_count:0};
+   if(row.user_id)byUser.set(row.user_id,row);
+   const key=phoneKey(row.phone);if(key&&!byPhone.has(key))byPhone.set(key,row);
+  });
+  orders.forEach(o=>{
+   const key=phoneKey(o.phone);
+   let row=o.customer_user_id?byUser.get(o.customer_user_id):null;
+   if(!row&&key)row=byPhone.get(key);
+   if(!row){
+    row={user_id:o.customer_user_id||'',name:o.customer_name||'',email:'',phone:o.phone||'',created_at:o.created_at,order_count:0};
+    if(row.user_id)byUser.set(row.user_id,row);
+    else if(key)byPhone.set(key,row);
+   }
+   row.order_count=(row.order_count||0)+1;
+   if(!row.name&&o.customer_name)row.name=o.customer_name;
+   if(!row.phone&&o.phone)row.phone=o.phone;
+  });
+  customerManagementRows=[...new Set([...byUser.values(),...byPhone.values()])];
+  customerManagementRows.sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
   $('customerTotalCount').textContent=customerManagementRows.length.toLocaleString('bn-BD');
   renderCustomerManagementRows();
- }catch(err){host.textContent='কাস্টমার তালিকা এখনো চালু হয়নি। নিচের Supabase SQL একবার Run করতে হবে। ('+(err.message||err)+')'}
+  if(ordersResult.error)host.insertAdjacentHTML('beforeend','<p class="sub">অর্ডার থেকে কাস্টমার যোগ করা যায়নি: '+esc2(ordersResult.error.message)+'</p>');
+ }catch(err){host.textContent='কাস্টমার তালিকা লোড করা যায়নি: '+(err.message||err)}
 }
 function addOrdersTab(){if($('ordersAdmin'))return;const tabs=document.querySelector('.tabs'),b=document.createElement('button');b.className='tab';b.textContent='অর্ডার';b.onclick=()=>{window.showTab('ordersAdmin',b);loadOrders()};tabs.appendChild(b);const panel=document.createElement('div');panel.className='panel';panel.id='ordersAdmin';panel.innerHTML='<h3>গ্রাহকের অর্ডার</h3><div id="ordersList">লোড হচ্ছে…</div>';document.querySelector('.admin').appendChild(panel)}
 const PAPER_ORDER_STAGES=[
