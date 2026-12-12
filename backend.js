@@ -274,7 +274,7 @@ async function loadCustomerManagement(){
  const host=$('customerAdminList');if(!host||!client)return;
  host.textContent='কাস্টমার তালিকা লোড হচ্ছে…';
  try{
-  const {data,error}=await client.from('customer_profiles').select('id,full_name,email,phone,created_at').order('created_at',{ascending:false}).limit(5000);
+  const {data,error}=await client.from('customer_profiles').select('user_id,full_name,email,phone,created_at').order('created_at',{ascending:false}).limit(5000);
   if(error)throw error;
   customerManagementRows=(data||[]).map(c=>({name:c.full_name||'',email:c.email||'',phone:c.phone||'',created_at:c.created_at}));
   $('customerTotalCount').textContent=customerManagementRows.length.toLocaleString('bn-BD');
