@@ -274,16 +274,12 @@ async function loadCustomerManagement(){
  const host=$('customerAdminList');if(!host||!client)return;
  host.textContent='কাস্টমার তালিকা লোড হচ্ছে…';
  try{
-  const {data:sessionData,error:sessionError}=await client.auth.getSession();
-  const token=sessionData?.session?.access_token;
-  if(sessionError||!token)throw new Error('অ্যাডমিন সেশন পাওয়া যায়নি। আবার লগইন করুন।');
-  const response=await fetch(cfg.url+'/functions/v1/customer-management',{method:'POST',headers:{'Content-Type':'application/json','apikey':cfg.anonKey,'Authorization':'Bearer '+token},body:'{}'});
-  const payload=await response.json();
-  if(!response.ok)throw new Error(payload.error||'কাস্টমার তালিকা লোড করা যায়নি');
-  customerManagementRows=Array.isArray(payload.customers)?payload.customers:[];
-  $('customerTotalCount').textContent=Number(payload.total??customerManagementRows.length).toLocaleString('bn-BD');
+  const {data,error}=await client.from('customer_profiles').select('id,full_name,email,phone,created_at').order('created_at',{ascending:false}).limit(5000);
+  if(error)throw error;
+  customerManagementRows=(data||[]).map(c=>({name:c.full_name||'',email:c.email||'',phone:c.phone||'',created_at:c.created_at}));
+  $('customerTotalCount').textContent=customerManagementRows.length.toLocaleString('bn-BD');
   renderCustomerManagementRows();
- }catch(err){host.textContent='কাস্টমার তালিকা লোড হয়নি: '+(err.message||err)+'। Supabase-এ customer-management Edge Function deploy করতে হবে।'}
+ }catch(err){host.textContent='কাস্টমার তালিকা এখনো চালু হয়নি। নিচের Supabase SQL একবার Run করতে হবে। ('+(err.message||err)+')'}
 }
 function addOrdersTab(){if($('ordersAdmin'))return;const tabs=document.querySelector('.tabs'),b=document.createElement('button');b.className='tab';b.textContent='অর্ডার';b.onclick=()=>{window.showTab('ordersAdmin',b);loadOrders()};tabs.appendChild(b);const panel=document.createElement('div');panel.className='panel';panel.id='ordersAdmin';panel.innerHTML='<h3>গ্রাহকের অর্ডার</h3><div id="ordersList">লোড হচ্ছে…</div>';document.querySelector('.admin').appendChild(panel)}
 async function loadOrders(){const {data,error}=await client.from('orders').select('*').order('created_at',{ascending:false}).limit(100);if(error){$('ordersList').textContent=error.message;return}$('ordersList').innerHTML=(data||[]).map(o=>'<div class="orderrow"><b>অর্ডার #'+o.id+'</b> <span class="status">'+esc2(o.status)+'</span><p>'+esc2(o.customer_name)+' · '+esc2(o.phone)+'</p><p>'+esc2(o.address)+'</p><p>'+money(o.total)+'</p><details><summary>পণ্যের বিবরণ</summary><pre>'+esc2(JSON.stringify(o.items,null,2))+'</pre></details><select id="st_'+o.id+'"><option value="pending">নতুন</option><option value="confirmed">নিশ্চিত</option><option value="shipped">পাঠানো হয়েছে</option><option value="delivered">ডেলিভারি সম্পন্ন</option><option value="cancelled">বাতিল</option></select> <button class="secondary" onclick="window.PH.status(\''+o.id+'\')">স্ট্যাটাস আপডেট</button></div>').join('')||'এখনো কোনো অর্ডার নেই।'}
