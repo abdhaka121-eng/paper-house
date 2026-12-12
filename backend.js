@@ -286,7 +286,7 @@ function renderCustomerManagementRows(){
  const q=String($('customerAdminSearch')?.value||'').trim().toLocaleLowerCase();
  const rows=customerManagementRows.filter(c=>[c.name,c.email,c.phone].some(v=>String(v||'').toLocaleLowerCase().includes(q)));
  if(!rows.length){host.innerHTML='<p class="customer-loading">কোনো কাস্টমার পাওয়া যায়নি।</p>';return}
- host.innerHTML='<div class="tablewrap"><table class="customer-table"><thead><tr><th>নাম</th><th>ইমেইল</th><th>মোবাইল নম্বর</th><th>অ্যাকাউন্ট খোলার তারিখ</th></tr></thead><tbody>'+rows.map(c=>'<tr><td><b>'+esc2(c.name||'নাম দেওয়া নেই')+'</b></td><td>'+esc2(c.email||'—')+'</td><td>'+esc2(c.phone||'—')+'</td><td>'+esc2(c.created_at?new Date(c.created_at).toLocaleDateString('bn-BD',{day:'2-digit',month:'short',year:'numeric'}):'—')+'</td></tr>').join('')+'</tbody></table></div><p class="sub">দেখানো হচ্ছে '+rows.length.toLocaleString('bn-BD')+' জন</p>';
+ host.innerHTML='<div class="tablewrap"><table class="customer-table"><thead><tr><th>নাম</th><th>ইমেইল</th><th>মোবাইল নম্বর</th><th>মোট অর্ডার</th><th>অ্যাকাউন্ট/প্রথম অর্ডারের তারিখ</th></tr></thead><tbody>'+rows.map(c=>'<tr><td><b>'+esc2(c.name||'নাম দেওয়া নেই')+'</b></td><td>'+esc2(c.email||'—')+'</td><td>'+esc2(c.phone||'—')+'</td><td>'+Number(c.order_count||0).toLocaleString('bn-BD')+'</td><td>'+esc2(c.created_at?new Date(c.created_at).toLocaleDateString('bn-BD',{day:'2-digit',month:'short',year:'numeric'}):'—')+'</td></tr>').join('')+'</tbody></table></div><p class="sub">দেখানো হচ্ছে '+rows.length.toLocaleString('bn-BD')+' জন</p>';
 }
 async function loadCustomerManagement(){
  const host=$('customerAdminList');if(!host||!client)return;
@@ -298,7 +298,6 @@ async function loadCustomerManagement(){
   ]);
   const profiles=profilesResult.data||[];
   const orders=ordersResult.data||[];
-  if(profilesResult.error&&!ordersResult.error)throw profilesResult.error;
   if(profilesResult.error&&ordersResult.error)throw profilesResult.error;
   const byUser=new Map(),byPhone=new Map();
   const phoneKey=v=>String(v||'').replace(/\\D/g,'').replace(/^880/,'0');
