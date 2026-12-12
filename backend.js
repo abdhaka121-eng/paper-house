@@ -7,6 +7,13 @@ let client=null,user=null,isAdmin=false,products=[],categories=[],cart=JSON.pars
 let currentDetailProduct=null,recoveredImageUrl='';
 let whatsappSettings={enabled:false,number:''};
 let settings={name:'Paper House',logo:''};
+let printingServices=[
+ {id:'cover',title:'খাতার মলাট প্রিন্টিং',description:'স্কুল-কলেজের খাতার কভার, প্রতিষ্ঠানের নাম ও প্রয়োজনীয় তথ্যসহ প্রিন্টিং।',image:'assets/printing-cover.svg',enabled:true,sort_order:1},
+ {id:'exam',title:'পরীক্ষার খাতা প্রিন্টিং',description:'স্কুল-কলেজের পরীক্ষার খাতার ভেতরের/পরের অংশ নির্ধারিত ফরম্যাটে প্রিন্টিং।',image:'assets/printing-exam.svg',enabled:true,sort_order:2},
+ {id:'poster',title:'পোস্টার প্রিন্টিং',description:'শিক্ষামূলক, প্রচারমূলক ও প্রতিষ্ঠানের প্রয়োজনীয় পোস্টার প্রিন্টিং।',image:'assets/printing-poster.svg',enabled:true,sort_order:3},
+ {id:'other',title:'অন্যান্য প্রিন্টিং',description:'বিভিন্ন প্রয়োজনীয় কাগজ ও ডকুমেন্টের সাদা-কালো অথবা রঙিন প্রিন্টিং।',image:'assets/printing-bw.svg',enabled:true,sort_order:4}
+];
+let selectedPrintingService=null;
 const $=id=>document.getElementById(id);
 const money=n=>'৳'+Number(n||0).toLocaleString('bn-BD');
 const esc2=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -71,7 +78,7 @@ function setStatus(s){if(statusEl())statusEl().textContent=s}
 async function init(){
  if(!cfg.url||!cfg.anonKey||cfg.url.includes('YOUR_')||!window.supabase){setStatus('ডেটাবেস সংযোগ নেই — ডেমো পণ্য দেখানো হচ্ছে।');$('admin').classList.remove('logged-in');render();return}
  client=window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
- try{const {data,error}=await client.from('site_settings').select('*').eq('id',1).maybeSingle();if(!error&&data){settings={name:data.site_name||'Paper House',logo:data.logo_url||''};whatsappSettings={enabled:!!data.whatsapp_enabled,number:data.whatsapp_number||''};}
+ try{const {data,error}=await client.from('site_settings').select('*').eq('id',1).maybeSingle();if(!error&&data){settings={name:data.site_name||'Paper House',logo:data.logo_url||''};if(Array.isArray(data.printing_services)&&data.printing_services.length)printingServices=data.printing_services;whatsappSettings={enabled:!!data.whatsapp_enabled,number:data.whatsapp_number||''};}
  await loadPublicData();const {data:s}=await client.auth.getSession();if(s.session){user=s.session.user;await checkAdmin()}setStatus('অনলাইন স্টোর সংযুক্ত ✓');client.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;if(!user){isAdmin=false;$('admin').classList.remove('logged-in')}updateCustomerUI();if(user)setTimeout(refreshCustomerOrders,0);setTimeout(checkAdmin,0)});
  }catch(e){setStatus('সংযোগ সমস্যা: '+e.message)}
 }
@@ -100,7 +107,7 @@ async function checkAdmin(){
  const {data,error}=await client.from('admin_users').select('user_id').eq('user_id',user.id).maybeSingle();
  isAdmin=!!data&&!error;$('admin').classList.toggle('logged-in',isAdmin);updateCustomerUI();
  
- if(isAdmin){setStatus('অ্যাডমিন হিসেবে লগইন: '+user.email);await loadAdminData();loadWhatsAppSettingsForm();addOrdersTab();addStockTab();addCuttingOrdersTab();addRecoveredImagesTab();addCustomerManagementTab()}
+ if(isAdmin){setStatus('অ্যাডমিন হিসেবে লগইন: '+user.email);await loadAdminData();loadPrintingAdminForm();loadWhatsAppSettingsForm();addOrdersTab();addStockTab();addCuttingOrdersTab();addRecoveredImagesTab();addCustomerManagementTab()}
 }
 async function loadAdminData(){const {data,error}=await client.from('products').select('*').order('created_at',{ascending:false});if(error){setStatus('অ্যাডমিন পণ্য লোডে সমস্যা: '+error.message);try{const cached=JSON.parse(localStorage.getItem('ph_products')||'null');if(Array.isArray(cached)&&cached.length)products=cached}catch(e){}}else if(data?.length)products=data.map(p=>({id:p.id,name:p.name,category:p.category_name,price:Number(p.retail_price??p.price??0),retailPrice:Number(p.retail_price??p.price??0),wholesalePrice:Number(p.wholesale_price??0),retailEnabled:p.retail_enabled??true,wholesaleEnabled:p.wholesale_enabled??false,emoji:p.emoji||'📦',description:p.description||'',image:p.image_url||'',stock:Number(p.stock_quantity??0)}));const {data:c,error:ce}=await client.from('categories').select('*').order('sort_order');if(ce){setStatus('ক্যাটাগরি লোডে সমস্যা: '+ce.message)}else if(c?.length){categories=c.map(x=>({id:x.id,name:x.name,emoji:x.emoji||'📦',unit:x.stock_unit||'পিস'}))}else {const defaults=[{name:'কাগজ ও বোর্ড',emoji:'📄',stock_unit:'রিম',sort_order:1},{name:'খাতা ও নোটবুক',emoji:'📒',stock_unit:'পিস',sort_order:2},{name:'কলম ও পেন্সিল',emoji:'🖊️',stock_unit:'পিস',sort_order:3},{name:'আর্ট ও ক্রাফট',emoji:'🎨',stock_unit:'পিস',sort_order:4},{name:'স্কুল সামগ্রী',emoji:'🎒',stock_unit:'পিস',sort_order:5},{name:'অফিস স্টেশনারি',emoji:'📎',stock_unit:'পিস',sort_order:6},{name:'ফাইল ও ফোল্ডার',emoji:'🗂️',stock_unit:'পিস',sort_order:7},{name:'অন্যান্য',emoji:'✨',stock_unit:'পিস',sort_order:8}];const usedNames=[...new Set(products.map(p=>String(p.category||'').trim()).filter(Boolean))];usedNames.forEach(name=>{if(!defaults.some(c=>c.name===name))defaults.push({name,emoji:'📦',stock_unit:name.includes('কাগজ')?'রিম':'পিস',sort_order:defaults.length+1})});if(isAdmin){const {data:created,error:createError}=await client.from('categories').insert(defaults).select();if(!createError&&created?.length)categories=created.map(x=>({id:x.id,name:x.name,emoji:x.emoji||'📦',unit:x.stock_unit||'পিস'}));else{categories=defaults.map((x,i)=>({id:'pending-'+i,name:x.name,emoji:x.emoji,unit:x.stock_unit}));if(createError)setStatus('ক্যাটাগরি তৈরি হয়নি: '+createError.message)}}else categories=defaults.map((x,i)=>({id:'derived-'+i,name:x.name,emoji:x.emoji,unit:x.stock_unit}))}render()}
 async function seedNotebookProducts(){
@@ -172,6 +179,7 @@ function renderProducts(){
 function render(){
  $('brandName').textContent=settings.name;$('footerName').textContent=settings.name;document.title=settings.name+' — রঙিন স্টেশনারি শপ';
  const logo=$('brandLogo'),icon=$('brandIcon');if(settings.logo){logo.src=settings.logo;logo.classList.remove('hidden');icon.classList.add('hidden')}else{logo.classList.add('hidden');icon.classList.remove('hidden')}
+ renderPrintingServices();
  $('categoryGrid').innerHTML=categories.map(c=>'<div class="cat" role="button" tabindex="0" data-category="'+esc2(String(c.name||''))+'"><span>'+esc2(c.emoji||'📦')+'</span>'+esc2(c.name||'')+'</div>').join('');
  $('categoryGrid').querySelectorAll('[data-category]').forEach(card=>{
   const choose=()=>window.chooseCategory(card.getAttribute('data-category'));
@@ -262,6 +270,54 @@ $('categoryForm').onsubmit=async e=>{
 };
 $('siteLogo').onchange=e=>{selectedLogo=e.target.files[0]||null;if(selectedLogo)$('logoPreview').src=URL.createObjectURL(selectedLogo)};
 $('settingsForm').onsubmit=async e=>{e.preventDefault();if(!isAdmin)return;try{let logo=settings.logo;if(selectedLogo)logo=await uploadImage(selectedLogo,'branding');const name=$('siteName').value.trim()||'Paper House';const {error}=await client.from('site_settings').upsert({id:1,site_name:name,logo_url:logo});if(error)throw error;settings={name,logo};render();msg('সেটিংস অনলাইনে সংরক্ষিত হয়েছে')}catch(err){msg(err.message)}};
+
+function renderPrintingServices(){
+ const grid=$('printingServicesGrid');if(!grid)return;
+ const visible=printingServices.filter(x=>x.enabled!==false).slice().sort((a,b)=>Number(a.sort_order||0)-Number(b.sort_order||0));
+ grid.innerHTML=visible.map(x=>'<article class="printing-card"><img src="'+esc2(x.image||'')+'" alt="'+esc2(x.title||'প্রিন্টিং নমুনা')+'" loading="lazy"><div class="printing-card-body"><h3>'+esc2(x.title||'প্রিন্টিং সার্ভিস')+'</h3><p>'+esc2(x.description||'')+'</p><div class="printing-tags"><span>সাদা-কালো</span><span>রঙিন</span></div><button type="button" class="printing-select" data-printing-id="'+esc2(x.id)+'">এই সার্ভিসটি বেছে নিন →</button></div></article>').join('');
+ grid.querySelectorAll('[data-printing-id]').forEach(btn=>btn.addEventListener('click',()=>openPrintingDetail(btn.dataset.printingId)));
+}
+function openPrintingDetail(id){
+ selectedPrintingService=printingServices.find(x=>String(x.id)===String(id));if(!selectedPrintingService)return;
+ $('printingDetailTitle').textContent=selectedPrintingService.title||'প্রিন্টিং সার্ভিস';
+ $('printingDetailDescription').textContent=selectedPrintingService.description||'আপনার প্রয়োজন অনুযায়ী প্রিন্টিংয়ের তথ্য দিন।';
+ $('printingQuantity').value='100';$('printingNote').value='';
+ const modal=$('printingDetailModal');if(modal)modal.classList.add('open');
+}
+$('printingRequestForm').onsubmit=e=>{
+ e.preventDefault();if(!selectedPrintingService)return;
+ const color=document.querySelector('input[name="printingColor"]:checked')?.value||'সাদা-কালো';
+ const qty=Math.max(1,Math.floor(Number($('printingQuantity').value)||1));
+ const note=$('printingNote').value.trim();
+ if(!whatsappSettings.enabled||!whatsappSettings.number)return msg('প্রিন্টিংয়ের অনুরোধ পাঠাতে অ্যাডমিনের WhatsApp সেটিংস চালু থাকা প্রয়োজন।');
+ const phone=String(whatsappSettings.number).replace(/[^0-9]/g,'');
+ const text='Paper House প্রিন্টিংয়ের অনুরোধ%0Aসার্ভিস: '+encodeURIComponent(selectedPrintingService.title)+'%0Aপ্রিন্ট: '+encodeURIComponent(color)+'%0Aপরিমাণ: '+encodeURIComponent(qty)+'%0Aবিবরণ: '+encodeURIComponent(note||'নেই');
+ window.open('https://wa.me/'+phone+'?text='+text,'_blank','noopener');
+ $('printingDetailModal').classList.remove('open');
+};
+function loadPrintingAdminForm(){
+ const root=$('printingAdminList');if(!root)return;
+ root.innerHTML=printingServices.slice().sort((a,b)=>Number(a.sort_order||0)-Number(b.sort_order||0)).map((x,i)=>'<div class="printing-admin-card" data-printing-admin-id="'+esc2(x.id)+'"><div style="display:flex;align-items:center;gap:12px"><img class="printing-admin-thumb" src="'+esc2(x.image||'')+'" alt=""><b>সার্ভিস '+(i+1)+'</b></div><div class="formgrid"><div class="field"><label>সার্ভিসের নাম</label><input data-printing-field="title" value="'+esc2(x.title||'')+'" required></div><div class="field"><label>প্রদর্শনের ক্রম</label><input data-printing-field="sort_order" type="number" min="1" value="'+Number(x.sort_order||i+1)+'"></div><div class="field full"><label>বিবরণ</label><textarea data-printing-field="description" rows="2">'+esc2(x.description||'')+'</textarea></div><div class="field full"><label>ছবির URL</label><input data-printing-field="image" value="'+esc2(x.image||'')+'"></div><div class="field"><label>নতুন ছবি আপলোড</label><input data-printing-file type="file" accept="image/*"></div><div class="field"><label><input data-printing-field="enabled" type="checkbox" style="width:auto;margin-right:7px" '+(x.enabled!==false?'checked':'')+'> ওয়েবসাইটে দেখান</label></div></div></div>').join('');
+}
+$('savePrintingServices').onclick=async()=>{
+ if(!isAdmin)return msg('প্রথমে অ্যাডমিন লগইন করুন');
+ const btn=$('savePrintingServices');btn.disabled=true;btn.textContent='সংরক্ষণ হচ্ছে…';
+ try{
+  const updated=[];
+  for(const card of $('printingAdminList').querySelectorAll('[data-printing-admin-id]')){
+   const id=card.dataset.printingAdminId,old=printingServices.find(x=>String(x.id)===id)||{};
+   const val=k=>card.querySelector('[data-printing-field="'+k+'"]');
+   let image=val('image').value.trim();const file=card.querySelector('[data-printing-file]').files[0];
+   if(file)image=await uploadImage(file,'printing-services');
+   updated.push({id,title:val('title').value.trim(),description:val('description').value.trim(),image,enabled:val('enabled').checked,sort_order:Number(val('sort_order').value)||99});
+  }
+  if(updated.some(x=>!x.title))throw Error('প্রতিটি সার্ভিসের নাম লিখুন');
+  const {error}=await client.from('site_settings').update({printing_services:updated}).eq('id',1);if(error)throw error;
+  printingServices=updated;renderPrintingServices();loadPrintingAdminForm();msg('প্রিন্টিং সার্ভিসের পরিবর্তন অনলাইনে সংরক্ষিত হয়েছে');
+ }catch(err){msg('সংরক্ষণ হয়নি: '+(err.message||err))}
+ finally{btn.disabled=false;btn.textContent='💾 প্রিন্টিং সার্ভিস সংরক্ষণ করুন'}
+}
+
 function loadWhatsAppSettingsForm(){if(!$('whatsappForm'))return;$('whatsappEnabled').checked=!!whatsappSettings.enabled;$('whatsappNumber').value=whatsappSettings.number||''}
 $('whatsappForm').onsubmit=async e=>{e.preventDefault();if(!isAdmin)return msg('প্রথমে অ্যাডমিন লগইন করুন');const number=$('whatsappNumber').value.trim();if(number&&!/^\+?[0-9\s()-]{8,20}$/.test(number))return msg('সঠিক WhatsApp নম্বর লিখুন');const enabled=$('whatsappEnabled').checked;const {error}=await client.from('site_settings').update({whatsapp_enabled:enabled,whatsapp_number:number}).eq('id',1);if(error)return msg('সংরক্ষণ হয়নি: '+error.message);whatsappSettings={enabled,number};msg('WhatsApp সেটিংস সংরক্ষণ হয়েছে')};
 function addStockTab(){if($('stockAdmin'))return;const tabs=document.querySelector('.tabs'),b=document.createElement('button');b.className='tab';b.textContent='স্টক ম্যানেজ';b.onclick=()=>{window.showTab('stockAdmin',b);loadStock()};tabs.appendChild(b);const panel=document.createElement('div');panel.className='panel';panel.id='stockAdmin';panel.innerHTML='<h3>📦 স্টক ম্যানেজমেন্ট</h3><p class="sub">স্টক যোগ করতে ধনাত্মক সংখ্যা, কমাতে ঋণাত্মক সংখ্যা দিন। ডেলিভারি সম্পন্ন হলে অর্ডারের পরিমাণ স্বয়ংক্রিয়ভাবে কমবে।</p><div id="stockList">লোড হচ্ছে…</div>';document.querySelector('.admin').appendChild(panel)}
