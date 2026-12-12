@@ -1056,6 +1056,31 @@ body main{background:transparent}
 #paperCutting{display:none!important}
 #paperCutting:target{display:block!important}
  .product-search-wrap{position:relative;flex:1;min-width:190px}.toolbar .product-search-wrap input{width:100%;min-width:0;box-sizing:border-box}.product-search-suggestions{position:absolute;z-index:1000;top:calc(100% + 5px);left:0;right:0;max-height: min(55vh,360px);overflow-y:auto;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 28px #0002;padding:5px}.product-search-suggestions.hidden{display:none}.product-search-suggestions button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:#fff;border:0;border-radius:8px;padding:10px 12px;color:var(--ink);cursor:pointer}.product-search-suggestions button:active,.product-search-suggestions button:hover{background:#f1edff}.product-search-suggestions small{color:#777;white-space:nowrap} .cartfloat.has-items{animation:phOrderPulse 1.15s ease-in-out infinite;transform-origin:center}@keyframes phOrderPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}</style>
+<style id="paper-house-printing-services">
+.printing-services{max-width:1250px;width:90%;margin:0 auto 48px;padding:22px;border:2px solid #16a34a;border-radius:22px;background:linear-gradient(135deg,#f0fff5,#f5f8ff 55%,#fff8ed);box-shadow:0 12px 30px rgba(20,110,65,.08)}
+.printing-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:17px}
+.printing-head h2{margin:0;color:#14532d;font-size:clamp(22px,3vw,30px)}
+.printing-head p{margin:5px 0 0;color:#64748b;font-size:13px}
+.printing-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.printing-card{min-width:0;background:#fff;border:1px solid #e2eadf;border-radius:17px;overflow:hidden;box-shadow:0 5px 16px rgba(31,75,47,.07);transition:transform .2s,box-shadow .2s}
+.printing-card:hover{transform:translateY(-3px);box-shadow:0 12px 24px rgba(31,75,47,.12)}
+.printing-card img{display:block;width:100%;aspect-ratio:5/4;object-fit:cover;background:#f1f5f9}
+.printing-card-body{padding:12px}
+.printing-card h3{margin:0 0 6px;font-size:15px;color:#172554;line-height:1.4}
+.printing-card p{margin:0;color:#64748b;font-size:12px;line-height:1.55;min-height:38px}
+.printing-tags{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.printing-tags span{font-size:10px;font-weight:800;padding:5px 8px;border-radius:20px;background:#eaf8ef;color:#147a42}
+.printing-tags span:last-child{background:#edf3ff;color:#2857a6}
+.printing-select{width:100%;border-radius:10px;padding:10px;background:linear-gradient(100deg,#078847,#18a75d);color:#fff;font-weight:850}
+.printing-all{margin-top:14px;padding:12px;text-align:center;border-radius:13px;background:#c9f3d6;color:#14532d;font-weight:850}
+.printing-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.printing-detail-grid .field{min-width:0}
+.printing-admin-card{border:1px solid #e5e7eb;border-radius:14px;padding:14px;margin:12px 0;background:#fbfdff}
+.printing-admin-card .formgrid{margin-top:10px}
+.printing-admin-thumb{width:110px;height:76px;object-fit:cover;border-radius:10px;border:1px solid #dbe3ee}
+@media(max-width:850px){.printing-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.printing-services{width:92%;padding:13px;margin-bottom:30px;border-radius:17px}.printing-grid{gap:9px}.printing-card{border-radius:13px}.printing-card-body{padding:9px}.printing-card h3{font-size:12px}.printing-card p{font-size:10px;min-height:42px}.printing-tags{gap:4px;margin:7px 0}.printing-tags span{font-size:9px;padding:4px 6px}.printing-select{font-size:11px;padding:9px 4px}.printing-head p{font-size:11px}.printing-detail-grid{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 
@@ -1102,6 +1127,12 @@ body main{background:transparent}
  <a class="home-benefit" href="#products"><span class="benefit-icon">📦</span><span><b>স্টক দেখে বাছাই</b><small>পণ্যের তথ্য জেনে অর্ডার</small></span><span class="benefit-arrow">↗</span></a>
 </section>
 
+<section class="printing-services" id="printingServices" aria-label="প্রিন্টিং সার্ভিস">
+ <div class="printing-head"><div><h2>🖨️ আমাদের প্রিন্টিং সার্ভিস</h2><p>আপনার প্রয়োজনীয় প্রিন্টিং সেবা বেছে নিন — সাদা-কালো ও রঙিন দুই ধরনের প্রিন্টই করা সম্ভব।</p></div><span class="tag">নতুন বিভাগ</span></div>
+ <div class="printing-grid" id="printingServicesGrid"></div>
+ <div class="printing-all">✦ আপনার প্রয়োজন অনুযায়ী প্রিন্টিংয়ের অনুরোধ জানান ✦</div>
+</section>
+
 <section class="cut-studio" id="paperCutting">
  <div class="cut-studio-head">
   <span class="cut-studio-kicker">PAPER HOUSE • CUSTOM CUTTING</span>
@@ -1139,10 +1170,17 @@ body main{background:transparent}
 </section>
 <section class="section" id="categories"><div class="sectionhead"><div><h2>ক্যাটাগরি ঘুরে দেখুন 🌈</h2><p class="sub">আপনার প্রয়োজনীয় পণ্যটি খুঁজে নিন</p></div></div><div class="categories" id="categoryGrid"></div></section>
 <section class="section" id="products"><div class="sectionhead"><div><h2>আমাদের পণ্যসমূহ 🛍️</h2><p class="sub">পছন্দের পণ্য বেছে নিন</p></div></div><div class="toolbar"><div class="product-search-wrap"><input id="search" placeholder="পণ্যের নাম লিখে খুঁজুন..." oninput="renderProducts()" autocomplete="off" aria-label="পণ্যের নাম লিখে খুঁজুন"><div id="productSearchSuggestions" class="product-search-suggestions hidden"></div></div><select id="filter" onchange="renderProducts()"><option value="">সব ক্যাটাগরি</option></select></div><div class="products" id="productGrid"></div></section></main>
-<section class="adminwrap" id="admin"><div class="admin"><div class="adminhead"><div><h2>⚙️ অ্যাডমিন ড্যাশবোর্ড</h2><p class="sub">ওয়েবসাইট ও পণ্য নিজের মতো সাজান</p></div><span class="tag">ADMIN PANEL</span></div><div class="tabs"><button class="tab active" type="button" data-admin-tab="productsAdmin">পণ্য ম্যানেজ</button><button class="tab" type="button" data-admin-tab="categoriesAdmin">ক্যাটাগরি</button><button class="tab" type="button" data-admin-tab="settingsAdmin">সাইট সেটিংস</button><button class="tab" type="button" data-admin-tab="whatsappAdmin">WhatsApp সেটিংস</button></div>
+<section class="adminwrap" id="admin"><div class="admin"><div class="adminhead"><div><h2>⚙️ অ্যাডমিন ড্যাশবোর্ড</h2><p class="sub">ওয়েবসাইট ও পণ্য নিজের মতো সাজান</p></div><span class="tag">ADMIN PANEL</span></div><div class="tabs"><button class="tab active" type="button" data-admin-tab="productsAdmin">পণ্য ম্যানেজ</button><button class="tab" type="button" data-admin-tab="categoriesAdmin">ক্যাটাগরি</button><button class="tab" type="button" data-admin-tab="settingsAdmin">সাইট সেটিংস</button><button class="tab" type="button" data-admin-tab="printingAdmin">প্রিন্টিং সার্ভিস</button><button class="tab" type="button" data-admin-tab="whatsappAdmin">WhatsApp সেটিংস</button></div>
 <div class="panel active" id="productsAdmin"><h3 id="productFormTitle">নতুন পণ্য যোগ করুন</h3><form id="productForm" class="formgrid"><input type="hidden" id="editId"><div class="field"><label>পণ্যের নাম</label><input id="pName" required placeholder="যেমন: রঙিন পেন্সিল"></div><div class="field"><label>ক্যাটাগরি</label><select id="pCategory" required></select></div><div class="field"><label>প্রাথমিক স্টক পরিমাণ</label><input id="pStock" type="number" min="0" step="0.01" value="0" required><small class="sub">নির্বাচিত ক্যাটাগরির এককে স্টক লিখুন</small></div><div class="field"><label>খুচরা মূল্য (৳)</label><input id="pRetailPrice" type="number" min="0" step="0.01" placeholder="খুচরা মূল্য" required></div><div class="field full"><small class="sub">পাইকারি মূল্য জানতে কাস্টমার WhatsApp-এ যোগাযোগ করবেন।</small></div><div class="field"><label>ইমোজি (ছবি না থাকলে)</label><input id="pEmoji" value="📚" maxlength="6"></div><div class="field full"><label>পণ্যের ছবি আপলোড</label><input id="pImage" type="file" accept="image/*"><img id="pPreview" class="preview" alt="ছবির প্রিভিউ"></div><div class="field full"><label>বিবরণ</label><textarea id="pDescription" rows="2" placeholder="পণ্যের সংক্ষিপ্ত বিবরণ"></textarea></div><div class="field full"><div><button class="primary" type="submit">💾 সংরক্ষণ করুন</button> <button class="secondary" type="button" onclick="resetProductForm()">বাতিল</button></div></div></form><h3>পণ্যের তালিকা</h3><div id="adminProducts" class="admin-product-grid" aria-label="পণ্যের তালিকা"></div></div>
 <div class="panel" id="categoriesAdmin"><h3>ক্যাটাগরি যোগ করুন</h3><form id="categoryForm" class="formgrid"><div class="field"><label>ক্যাটাগরির নাম</label><input id="cName" required placeholder="যেমন: আর্ট সামগ্রী"></div><div class="field"><label>আইকন / ইমোজি</label><input id="cEmoji" value="🎨" maxlength="6"></div><div class="field"><label>স্টক ও বিক্রির একক</label><select id="cUnit"><option value="পিস" selected>পিস</option><option value="রিম">রিম</option><option value="ডজন">ডজন</option><option value="বক্স">বক্স</option><option value="প্যাকেট">প্যাকেট</option><option value="কেজি">কেজি</option><option value="মিটার">মিটার</option></select><small class="sub">কাগজ ক্যাটাগরির একক সবসময় রিম হবে</small></div><div class="field full"><button class="primary">ক্যাটাগরি যোগ করুন</button></div></form><div id="adminCategories"></div></div>
 <div class="panel" id="settingsAdmin"><h3>ওয়েবসাইটের পরিচিতি পরিবর্তন</h3><form id="settingsForm" class="formgrid"><div class="field full"><label>ওয়েবসাইটের নাম</label><input id="siteName" required></div><div class="field full"><label>লোগো / যেকোনো ছবি আপলোড</label><input id="siteLogo" type="file" accept="image/*"><img id="logoPreview" class="preview" alt="লোগো প্রিভিউ"></div><div class="field full"><button class="primary">সেটিংস সংরক্ষণ করুন</button></div></form><div class="note">ছবি আপলোড করলে সেটি এই ব্রাউজারের স্টোরেজে সংরক্ষিত হবে। এটি প্রাথমিক ফ্রন্টএন্ড সংস্করণ; অনলাইনে সবার জন্য পণ্য/ছবি সংরক্ষণ ও অর্ডার পরিচালনার জন্য পরবর্তী ধাপে ডেটাবেস ও সার্ভার যুক্ত করতে হবে।</div></div>
+<div class="panel" id="printingAdmin">
+<h3>🖨️ প্রিন্টিং সার্ভিস ম্যানেজমেন্ট</h3>
+<p class="sub">প্রতিটি সার্ভিসের নাম, বিবরণ, ছবি, প্রদর্শনের ক্রম ও চালু/বন্ধ অবস্থা এখান থেকে পরিবর্তন করুন। ছবি আপলোড করলে অনলাইনে সংরক্ষিত হবে।</p>
+<div id="printingAdminList"><p class="sub">লোড হচ্ছে…</p></div>
+<button class="primary" type="button" id="savePrintingServices">💾 প্রিন্টিং সার্ভিস সংরক্ষণ করুন</button>
+<div class="note">প্রিন্টিংয়ের নমুনা ছবি ও লেখা কাস্টমারের ওয়েবসাইটে দেখা যাবে। সাদা-কালো ও রঙিন নির্বাচন উভয়ই কাস্টমারকে দেখানো হবে।</div>
+</div>
 <div class="panel" id="whatsappAdmin">
 <h3>📲 WhatsApp অর্ডার সেটিংস</h3>
 <form id="whatsappForm" class="formgrid">
@@ -1152,6 +1190,7 @@ body main{background:transparent}
 </form>
 <div class="note">এই নম্বরেই কাস্টমারদের কাটিং অর্ডারের বিস্তারিত WhatsApp-এ পাঠানোর জন্য ব্যবহার হবে। নম্বরটি দেশের কোডসহ লিখুন, যেমন +8801XXXXXXXXX।</div>
 </div></div></section>
+<div class="modalback" id="printingDetailModal"><div class="modal"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2 id="printingDetailTitle" style="margin:0">প্রিন্টিং সার্ভিস</h2><button type="button" class="secondary" data-close="printingDetailModal">বন্ধ</button></div><p id="printingDetailDescription" class="sub"></p><form id="printingRequestForm"><div class="field"><label>প্রিন্টের রং নির্বাচন করুন</label><div style="display:flex;gap:16px;flex-wrap:wrap"><label><input type="radio" name="printingColor" value="সাদা-কালো" checked> সাদা-কালো</label><label><input type="radio" name="printingColor" value="রঙিন"> রঙিন</label></div></div><div class="printing-detail-grid"><div class="field"><label for="printingQuantity">কপি / পরিমাণ</label><input id="printingQuantity" type="number" min="1" value="100" required></div><div class="field"><label for="printingNote">অতিরিক্ত নির্দেশনা</label><input id="printingNote" placeholder="সাইজ, কাগজ বা অন্যান্য তথ্য"></div></div><button class="primary" type="submit" style="width:100%;margin-top:15px">প্রিন্টিংয়ের অনুরোধ পাঠান</button></form></div></div>
 <footer class="footer"><div class="brand" style="justify-content:center"><span id="footerName">Paper House</span></div><p>আপনার প্রতিদিনের রঙিন স্টেশনারি সঙ্গী 💜</p><small>© <span id="year"></span> Paper House. সর্বস্বত্ব সংরক্ষিত।</small></footer><div class="toast" id="toast"></div>
 <!-- Legacy localStorage admin script removed; Supabase backend.js is the single source of truth. -->
 <div class="authbar"><span id="backendStatus">অনলাইন স্টোর সংযোগ পরীক্ষা হচ্ছে…</span><div><button class="secondary" id="customerOpen">Login</button> <button class="secondary hidden" id="logoutBtn">লগআউট</button></div></div>
