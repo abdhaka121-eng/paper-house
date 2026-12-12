@@ -894,8 +894,8 @@ body main{background:transparent}
 <style id="paper-house-product-card-redesign">
 /* Larger, cleaner product cards */
 #productGrid.products{
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:24px;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:14px;
   align-items:stretch;
 }
 #productGrid .product{
@@ -965,21 +965,26 @@ body main{background:transparent}
 #productGrid .price{font-size:21px;white-space:nowrap}
 #productGrid .buy{padding:11px 16px;border-radius:12px;background:linear-gradient(100deg,#6542cb,#8a54db);box-shadow:0 5px 12px #6c45d926}
 @media(max-width:850px){
-  #productGrid.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}
-  #productGrid .photo{height:clamp(190px,31vw,245px)}
+  #productGrid.products{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  #productGrid .photo{height:clamp(125px,22vw,190px);padding:9px}
+  #productGrid .pbody{padding:9px}
+  #productGrid .pbody h3{font-size:13px}
+  #productGrid .pbody .sub{font-size:11px}
+  #productGrid .price{font-size:15px}
+  #productGrid .buy{font-size:11px;padding:8px 7px}
 }
 @media(max-width:560px){
-  #productGrid.products{gap:12px}
-  #productGrid .product{border-radius:19px}
-  #productGrid .photo{height:clamp(165px,48vw,205px);padding:10px}
-  #productGrid .pbody{padding:12px}
-  #productGrid .pbody h3{font-size:15px;line-height:1.4;min-height:2.8em;margin:9px 0 4px}
-  #productGrid .pbody .sub{font-size:11px;line-height:1.45;min-height:2.8em}
-  #productGrid .tag{font-size:10px;padding:5px 8px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #productGrid .productfoot{padding-top:10px;gap:6px;align-items:center}
-  #productGrid .price{font-size:17px}
-  #productGrid .buy{font-size:12px;padding:9px 10px;border-radius:10px}
-  #productGrid .photo:not(:has(img)){font-size:76px}
+  #productGrid.products{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  #productGrid .product{border-radius:11px}
+  #productGrid .photo{height:clamp(76px,25vw,125px);padding:5px}
+  #productGrid .pbody{padding:6px}
+  #productGrid .pbody h3{font-size:10px;line-height:1.3;min-height:2.6em;margin:5px 0 3px}
+  #productGrid .pbody .sub{display:none}
+  #productGrid .tag{font-size:8px;padding:3px 4px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #productGrid .productfoot{padding-top:6px;gap:3px;align-items:flex-start;flex-direction:column}
+  #productGrid .price{font-size:11px}
+  #productGrid .buy{font-size:9px;padding:6px 5px;border-radius:7px;white-space:nowrap}
+  #productGrid .photo:not(:has(img)){font-size:42px}
 }
 @media(prefers-reduced-motion:reduce){
   #productGrid .product{transition:none}
