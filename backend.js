@@ -136,14 +136,41 @@ window.PH={
  addToCart(id,priceType){const p=products.find(x=>String(x.id)===String(id));if(!p)return;const inCart=cart.filter(x=>String(x.id)===String(id)).reduce((n,x)=>n+Number(x.qty||0),0);if(Number(p.stock||0)<=inCart)return msg('দুঃখিত, পর্যাপ্ত স্টক নেই');const type=priceType||((p.retailEnabled!==false&&Number(p.retailPrice??p.price??0)>0)?'retail':'wholesale'),price=type==='wholesale'?Number(p.wholesalePrice||0):Number(p.retailPrice??p.price??0);const item=cart.find(x=>String(x.id)===String(id)&&x.price_type===type);if(item)item.qty++;else cart.push({id:p.id,qty:1,price_type:type,unit_price:price});saveCart();msg('কার্টে যোগ হয়েছে')},
  edit(id){const p=products.find(x=>String(x.id)===String(id));if(!p)return;$('editId').value=p.id;$('pName').value=p.name;$('pCategory').value=p.category;$('pStock').value=p.stock??0;$('pRetailPrice').value=p.retailPrice??p.price??'';$('pWholesalePrice').value=p.wholesalePrice??'';$('pRetailEnabled').checked=p.retailEnabled!==false;$('pWholesaleEnabled').checked=!!p.wholesaleEnabled;$('pEmoji').value=p.emoji;$('pDescription').value=p.description;$('pPreview').src=p.image||'';$('productFormTitle').textContent='পণ্য সম্পাদনা করুন';window.showTab('productsAdmin',document.querySelector('.tab'));$('productForm').scrollIntoView({behavior:'smooth'})},
  async del(id){if(!confirm('পণ্যটি মুছবেন?'))return;const {error}=await client.from('products').delete().eq('id',id);if(error)return msg(error.message);await loadAdminData();msg('পণ্য মুছে ফেলা হয়েছে')},
- async delCat(id){if(!id)return msg('ক্যাটাগরি আইডি পাওয়া যায়নি');if(!confirm('ক্যাটাগরি মুছবেন?'))return;const {error}=await client.from('categories').delete().eq('id',id);if(error)return msg(error.message);await loadAdminData()},
+ async delCat(id){
+  if(!id)return msg('ক্যাটাগরি আইডি পাওয়া যায়নি');
+  const category=categories.find(c=>String(c.id)===String(id));if(!category)return msg('ক্যাটাগরি পাওয়া যায়নি');
+  const {count,error:countError}=await client.from('products').select('id',{count:'exact',head:true}).eq('category_name',category.name);
+  if(countError)return msg('পণ্য যাচাই করা যায়নি: '+countError.message);
+  if(count>0)return msg('এই ক্যাটাগরিতে '+count+'টি পণ্য আছে। আগে পণ্যগুলো অন্য ক্যাটাগরিতে দিন।');
+  if(!confirm('“'+category.name+'” ক্যাটাগরিটি মুছবেন?'))return;
+  const {error}=await client.from('categories').delete().eq('id',id);
+  if(error)return msg('ক্যাটাগরি মোছা যায়নি: '+error.message);
+  await loadAdminData();msg('ক্যাটাগরি মুছে ফেলা হয়েছে');
+ },
 };
 function saveCart(){localStorage.setItem('ph_cart',JSON.stringify(cart));drawCart()}
 function drawCart(){if(!$('cartCount'))return;$('cartCount').textContent=cart.reduce((s,x)=>s+x.qty,0);const lines=cart.map(x=>{const p=products.find(y=>String(y.id)===String(x.id));return p?{...p,qty:x.qty,unit_price:Number(x.unit_price??p.retailPrice??p.price),price_type:x.price_type||'retail'}:null}).filter(Boolean);$('cartItems').innerHTML=lines.map(p=>'<div class="orderrow"><b>'+esc2(p.name)+'</b> ('+(p.price_type==='wholesale'?'পাইকারি':'খুচরা')+') × '+p.qty+' '+esc2(unitFor(p.category))+' — '+money(p.unit_price*p.qty)+' <button class="danger" onclick="window.PH.removeCart(\''+String(p.id)+'\')">বাদ দিন</button></div>').join('')||'<p class="sub">কার্ট খালি।</p>';$('cartTotal').textContent='মোট: '+money(lines.reduce((s,p)=>s+p.unit_price*p.qty,0))}
 window.PH.removeCart=id=>{cart=cart.filter(x=>String(x.id)!==String(id));saveCart();drawCart()};
 $('checkoutForm').onsubmit=async e=>{e.preventDefault();if(!client)return msg('অনলাইন অর্ডারের জন্য স্টোর সংযোগ প্রয়োজন');if(!cart.length)return msg('কার্ট খালি');const items=cart.map(x=>{const p=products.find(y=>String(y.id)===String(x.id));return p?{product_id:p.id,name:p.name,price:Number(x.unit_price??p.retailPrice??p.price),price_type:x.price_type||'retail',quantity:x.qty}:null}).filter(Boolean);const total=items.reduce((s,x)=>s+x.price*x.quantity,0);
  const {error}=await client.rpc('place_paper_house_order',{p_customer_name:$('buyerName').value.trim(),p_phone:$('buyerPhone').value.trim(),p_address:$('buyerAddress').value.trim(),p_note:$('buyerNote').value.trim(),p_items:cart.map(x=>({product_id:x.id,quantity:x.qty,price:Number(x.unit_price||0),price_type:x.price_type||'retail'}))});if(error)return msg('অর্ডার পাঠানো যায়নি: '+error.message);cart=[];saveCart();e.target.reset();hideModal('cartModal');msg('অর্ডার সফলভাবে গ্রহণ করা হয়েছে! আমরা যোগাযোগ করব।')};
-$('categoryForm').onsubmit=async e=>{e.preventDefault();if(!isAdmin)return;const categoryName=$('cName').value.trim(),unit=categoryName.includes('কাগজ')?'রিম':$('cUnit').value;const {error}=await client.from('categories').insert({name:categoryName,emoji:$('cEmoji').value||'📦',stock_unit:unit});if(error)return msg(error.message);e.target.reset();await loadAdminData();msg('ক্যাটাগরি যোগ হয়েছে')};
+$('categoryForm').onsubmit=async e=>{
+ e.preventDefault();
+ if(!client||!isAdmin)return msg('প্রথমে অ্যাডমিন হিসেবে লগইন করুন');
+ const categoryName=$('cName').value.trim();
+ if(!categoryName)return msg('ক্যাটাগরির নাম লিখুন');
+ if(categories.some(c=>String(c.name).trim().toLocaleLowerCase()===categoryName.toLocaleLowerCase()))return msg('এই ক্যাটাগরি আগে থেকেই আছে');
+ const unit=categoryName.includes('কাগজ')?'রিম':$('cUnit').value;
+ const submit=e.target.querySelector('button[type="submit"]')||e.target.querySelector('button');
+ if(submit){submit.disabled=true;submit.textContent='সংরক্ষণ হচ্ছে…'}
+ try{
+  const {data,error}=await client.from('categories').insert({name:categoryName,emoji:$('cEmoji').value.trim()||'📦',stock_unit:unit,sort_order:categories.length+1}).select().single();
+  if(error)throw error;
+  e.target.reset();$('cEmoji').value='🎨';$('cUnit').value='পিস';
+  await loadAdminData();window.showTab('categoriesAdmin',document.querySelector('[data-admin-tab="categoriesAdmin"]'));
+  msg('নতুন ক্যাটাগরি সফলভাবে যোগ হয়েছে');
+ }catch(err){msg('ক্যাটাগরি যোগ হয়নি: '+(err.message||err))}
+ finally{if(submit){submit.disabled=false;submit.textContent='ক্যাটাগরি যোগ করুন'}}
+};
 $('siteLogo').onchange=e=>{selectedLogo=e.target.files[0]||null;if(selectedLogo)$('logoPreview').src=URL.createObjectURL(selectedLogo)};
 $('settingsForm').onsubmit=async e=>{e.preventDefault();if(!isAdmin)return;try{let logo=settings.logo;if(selectedLogo)logo=await uploadImage(selectedLogo,'branding');const name=$('siteName').value.trim()||'Paper House';const {error}=await client.from('site_settings').upsert({id:1,site_name:name,logo_url:logo});if(error)throw error;settings={name,logo};render();msg('সেটিংস অনলাইনে সংরক্ষিত হয়েছে')}catch(err){msg(err.message)}};
 function loadWhatsAppSettingsForm(){if(!$('whatsappForm'))return;$('whatsappEnabled').checked=!!whatsappSettings.enabled;$('whatsappNumber').value=whatsappSettings.number||''}
@@ -207,12 +234,12 @@ $('detailAddToCart').onclick=()=>{if(!currentDetailProduct)return;const selected
  const adminTabs=document.querySelector('#admin .tabs');
  if(adminTabs&&!adminTabs.dataset.navigationReady){
   adminTabs.dataset.navigationReady='1';
-  adminTabs.addEventListener('click',function(event){
-   const tab=event.target.closest('button.tab');
-   if(!tab)return;
+  adminTabs.querySelectorAll('button.tab').forEach(tab=>{
    const match=(tab.getAttribute('onclick')||'').match(/showTab\('([^']+)'/);
-   if(match){event.preventDefault();window.showTab(match[1],tab);}
-  },true);
+   if(match)tab.dataset.adminTab=match[1];
+   tab.removeAttribute('onclick');
+   tab.addEventListener('click',()=>window.showTab(tab.dataset.adminTab,tab));
+  });
  }
 
 init();
