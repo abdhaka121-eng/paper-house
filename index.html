@@ -162,6 +162,19 @@
 }
 @media(prefers-reduced-motion:reduce){.categories .cat{transition:none}}
 
+
+/* Storefront product cards: larger edge-to-edge product photos, clean text area */
+.products .product{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important;transform:none!important}
+.products .product:hover{box-shadow:none!important;transform:none!important}
+.products .photo{height:auto!important;aspect-ratio:1/1;display:block!important;overflow:hidden;background:transparent!important;border:0!important;border-radius:0!important;padding:0!important}
+.products .photo img{display:block;width:100%!important;height:100%!important;object-fit:cover!important;transform:scale(1.10);transform-origin:center}
+.products .pbody{padding:8px 0 0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.products .pbody .tag{display:none!important}
+.products .pbody h3{margin:0 0 5px!important;padding:0!important;border:0!important;background:transparent!important;font-size:14px;line-height:1.4}
+.products .productfoot{margin-top:5px!important;padding:0!important;border:0!important;background:transparent!important}
+.products .price{font-size:17px}
+@media(max-width:560px){.products{gap:14px 11px}.products .photo{aspect-ratio:1/1}.products .pbody{padding-top:7px!important}.products .pbody h3{font-size:13px}.products .price{font-size:16px}}
+
 </style>
 <style>
 #admin{display:none}#admin.logged-in{display:block}.authbar{max-width:1250px;width:90%;margin:22px auto;padding:16px 20px;background:#fff;border:1px solid var(--line);border-radius:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.modalback{position:fixed;inset:0;background:#171126a8;z-index:50;display:none;align-items:center;justify-content:center;padding:16px}.modalback.open{display:flex}.modal{background:white;border-radius:22px;padding:24px;width:min(520px,100%);max-height:90vh;overflow:auto}.modal h2{margin-top:0}.modal .field{margin:12px 0}.cartfloat{position:fixed;right:18px;bottom:18px;z-index:15;border-radius:30px;padding:14px 19px;background:#6c45d9;color:#fff;font-weight:800;box-shadow:0 6px 25px #33204b44}.orderrow{border:1px solid var(--line);border-radius:14px;padding:13px;margin:10px 0}.status{padding:5px 9px;border-radius:20px;background:#fff0c9;font-size:12px;font-weight:800}
