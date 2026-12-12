@@ -36,3 +36,12 @@
 
 ## লাইভ করার আগে
 Supabase project URL/key বসানো, schema SQL চালানো, প্রথম অ্যাডমিন তৈরি, GitHub Pages/Netlify প্রকাশ—এই কাজগুলো সম্পন্ন না হলে ডেটাবেস, অ্যাডমিন লগইন ও অর্ডার কাজ করবে না। এই repository-তে কোনো secret key রাখা হয়নি.
+
+## 4. কাস্টমার ম্যানেজমেন্ট Edge Function deploy
+অ্যাডমিন প্যানেলের 👥 কাস্টমার ম্যানেজমেন্ট ট্যাব Auth user তালিকা নিরাপদে পড়তে Supabase Edge Function ব্যবহার করে। GitHub-এ থাকা `supabase/functions/customer-management/index.ts` ফাইলটি Supabase project-এ deploy করুন:
+1. Supabase Dashboard → Edge Functions → Deploy a new function → function name `customer-management`।
+2. উপরের `index.ts` কোড দিয়ে function তৈরি করে Deploy করুন।
+3. Function-এর environment-এ `SUPABASE_URL`, `SUPABASE_ANON_KEY` এবং `SUPABASE_SERVICE_ROLE_KEY` থাকতে হবে। Supabase-এর project secrets-এ service role key রাখুন; কখনো GitHub বা frontend-এ দেবেন না।
+4. Function deploy হওয়ার পর অ্যাডমিন হিসেবে ওয়েবসাইটে লগইন করে নতুন ট্যাব খুলুন।
+
+নতুন অ্যাকাউন্টে নামের ঘর বাধ্যতামূলক। আগের অ্যাকাউন্টের লগইন পদ্ধতি ও পাসওয়ার্ড এই পরিবর্তনে বদলায় না। পুরোনো অ্যাকাউন্টে নাম/ফোন metadata না থাকলে তালিকায় “নাম দেওয়া নেই” বা “—” দেখা যেতে পারে।
