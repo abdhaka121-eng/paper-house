@@ -142,3 +142,7 @@ grant insert on public.paper_cut_requests to anon, authenticated;
 grant select, update on public.paper_cut_requests to authenticated;
 grant usage, select on sequence public.paper_cut_requests_id_seq to anon, authenticated;
 create index if not exists paper_cut_requests_created_at_idx on public.paper_cut_requests(created_at desc);
+
+
+-- Printing services configuration (safe additive migration)
+alter table public.site_settings add column if not exists printing_services jsonb not null default '[]'::jsonb;
