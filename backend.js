@@ -236,11 +236,13 @@ const adminProductsBody=$('adminProducts');
 if(adminProductsBody&&!adminProductsBody.dataset.productActionsReady){
  adminProductsBody.dataset.productActionsReady='1';
  adminProductsBody.addEventListener('click',event=>{
-  const deleteButton=event.target.closest('[data-product-delete]');
-  const editButton=event.target.closest('[data-product-edit]');
+  const target=event.target instanceof Element?event.target:null;
+  if(!target)return;
+  const deleteButton=target.closest('[data-product-delete]');
+  const editButton=target.closest('[data-product-edit]');
   if(deleteButton){event.preventDefault();event.stopPropagation();window.PH.del(deleteButton.getAttribute('data-product-delete'));return}
   if(editButton){event.preventDefault();event.stopPropagation();window.PH.edit(editButton.getAttribute('data-product-edit'))}
- });
+ },true);
 }
 function saveCart(){localStorage.setItem('ph_cart',JSON.stringify(cart));drawCart()}
 function drawCart(){if(!$('cartCount'))return;const totalCartQty=cart.reduce((s,x)=>s+x.qty,0);$('cartCount').textContent=totalCartQty;$('cartOpen').classList.toggle('has-items',totalCartQty>0);const lines=cart.map(x=>{const p=products.find(y=>String(y.id)===String(x.id));return p?{...p,qty:x.qty,unit_price:Number(x.unit_price??p.retailPrice??p.price),price_type:x.price_type||'retail'}:null}).filter(Boolean);$('cartItems').innerHTML=lines.map(p=>'<article class="cart-product"><img class="cart-product-image" src="'+esc2(p.image||'')+'" alt="'+esc2(p.name)+'" onerror="this.style.visibility=\'hidden\'"><div><div class="cart-product-name">'+esc2(p.name)+'</div><div class="cart-product-price">'+money(p.unit_price)+' / '+esc2(unitFor(p.category))+'</div><div class="cart-product-line">'+(p.price_type==='wholesale'?'পাইকারি':'খুচরা')+' · মোট '+money(p.unit_price*p.qty)+'</div><div class="cart-qty"><button type="button" aria-label="পরিমাণ কমান" onclick="window.PH.updateCartQty(\''+String(p.id)+'\',-1)">−</button><span>'+p.qty+'</span><button type="button" aria-label="পরিমাণ বাড়ান" onclick="window.PH.updateCartQty(\''+String(p.id)+'\',1)">+</button></div></div><button type="button" class="cart-remove" onclick="window.PH.removeCart(\''+String(p.id)+'\')">✕ বাদ দিন</button></article>').join('')||'<div class="empty">আপনার অর্ডার এখনো খালি। পণ্য যোগ করে শুরু করুন।</div>';const total=lines.reduce((s,p)=>s+p.unit_price*p.qty,0);$('cartTotal').innerHTML='<div class="cart-total-bar"><span>🛒 সর্বমোট মূল্য</span><strong>'+money(total)+'</strong></div>'}
