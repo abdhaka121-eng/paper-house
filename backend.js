@@ -86,6 +86,30 @@ async function uploadImage(file,folder){
  const {data}=client.storage.from('product-images').getPublicUrl(path);return data.publicUrl;
 }
 function unitFor(category){const c=categories.find(x=>x.name===category);return String(category||'').includes('কাগজ')?'রিম':(c?.unit||'পিস')}
+function refreshProductSearchSuggestions(){
+ const input=$('search'),box=$('productSearchSuggestions');if(!input||!box)return;
+ const query=String(input.value||'').trim().toLocaleLowerCase();
+ const matches=products.filter(p=>{const name=String(p.name||'').trim();return name&&(!query||name.toLocaleLowerCase().includes(query))});
+ const unique=new Map();matches.forEach(p=>{const key=String(p.id??p.name);if(!unique.has(key))unique.set(key,p)});
+ const list=Array.from(unique.values()).slice(0,100);
+ box.innerHTML=list.map(p=>'<button type="button" data-search-product="'+esc2(String(p.id))+'"><span>'+esc2(p.name)+'</span><small>'+esc2(p.category||'')+'</small></button>').join('')||'<div style="padding:10px 12px;color:#777">কোনো পণ্য পাওয়া যায়নি</div>';
+ box.classList.remove('hidden');
+}
+const productSearch=$('search'),productSuggestions=$('productSearchSuggestions');
+if(productSearch&&productSuggestions&&!productSearch.dataset.autocompleteReady){
+ productSearch.dataset.autocompleteReady='1';
+ productSearch.addEventListener('focus',refreshProductSearchSuggestions);
+ productSearch.addEventListener('input',refreshProductSearchSuggestions);
+ productSuggestions.addEventListener('mousedown',event=>{if(event.target.closest('button'))event.preventDefault()});
+ productSuggestions.addEventListener('click',event=>{
+  const option=event.target.closest('[data-search-product]');if(!option)return;
+  const chosen=products.find(p=>String(p.id)===option.getAttribute('data-search-product'));if(!chosen)return;
+  productSearch.value=chosen.name;productSuggestions.classList.add('hidden');renderProducts();
+  $('products').scrollIntoView({behavior:'smooth',block:'start'});
+ });
+ document.addEventListener('click',event=>{if(!event.target.closest('.product-search-wrap'))productSuggestions.classList.add('hidden')});
+ productSearch.addEventListener('keydown',event=>{if(event.key==='Escape')productSuggestions.classList.add('hidden')});
+}
 function renderProducts(){
  const q=String($('search').value||'').toLocaleLowerCase(),cat=String($('filter').value||'').trim();
  const arr=products.filter(p=>(String(p.name||'')+' '+String(p.description||'')).toLocaleLowerCase().includes(q)&&(!cat||String(p.category||'').trim()===cat));
@@ -95,6 +119,7 @@ function renderProducts(){
   card.addEventListener('click',open);
   card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}});
  });
+ if(productSuggestions&&!productSuggestions.classList.contains('hidden'))refreshProductSearchSuggestions();
 }
 function render(){
  $('brandName').textContent=settings.name;$('footerName').textContent=settings.name;document.title=settings.name+' — রঙিন স্টেশনারি শপ';
