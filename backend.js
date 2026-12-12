@@ -294,7 +294,7 @@ async function loadCustomerManagement(){
  try{
   const [profilesResult,ordersResult]=await Promise.all([
    client.from('customer_profiles').select('user_id,full_name,email,phone,created_at').order('created_at',{ascending:false}).limit(5000),
-   client.from('orders').select('customer_user_id,customer_name,phone,created_at').order('created_at',{ascending:false}).limit(5000)
+   client.from('orders').select('*').order('created_at',{ascending:false}).limit(5000)
   ]);
   const profiles=profilesResult.data||[];
   const orders=ordersResult.data||[];
