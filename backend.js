@@ -300,7 +300,7 @@ async function loadCustomerManagement(){
   const orders=ordersResult.data||[];
   if(profilesResult.error&&ordersResult.error)throw profilesResult.error;
   const byUser=new Map(),byPhone=new Map();
-  const phoneKey=v=>String(v||'').replace(/\\D/g,'').replace(/^880/,'0');
+  const phoneKey=v=>String(v||'').replace(/\D/g,'').replace(/^880/,'0');
   profiles.forEach(c=>{
    const row={user_id:c.user_id||'',name:c.full_name||'',email:c.email||'',phone:c.phone||'',created_at:c.created_at,order_count:0};
    if(row.user_id)byUser.set(row.user_id,row);
