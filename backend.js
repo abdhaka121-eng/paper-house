@@ -89,7 +89,7 @@ function unitFor(category){const c=categories.find(x=>x.name===category);return 
 function renderProducts(){
  const q=String($('search').value||'').toLocaleLowerCase(),cat=String($('filter').value||'').trim();
  const arr=products.filter(p=>(String(p.name||'')+' '+String(p.description||'')).toLocaleLowerCase().includes(q)&&(!cat||String(p.category||'').trim()===cat));
- $('productGrid').innerHTML=arr.map(p=>'<article class="product" role="button" tabindex="0" data-product-id="'+esc2(String(p.id))+'"><div class="photo">'+(p.image?'<img src="'+esc2(p.image)+'" alt="'+esc2(p.name)+'" loading="lazy">':esc2(p.emoji||'📦'))+'</div><div class="pbody"><span class="tag">'+esc2(p.category||'অন্যান্য')+'</span><h3>'+esc2(p.name)+'</h3><div class="productfoot"><span class="sub">স্টক: '+Number(p.stock||0).toLocaleString('bn-BD')+' '+esc2(unitFor(p.category))+'</span><span class="price">বিস্তারিত দেখুন →</span></div></div></article>').join('')||'<div class="empty">এই মুহূর্তে কোনো পণ্য পাওয়া যায়নি।</div>';
+ $('productGrid').innerHTML=arr.map(p=>'<article class="product" role="button" tabindex="0" data-product-id="'+esc2(String(p.id))+'"><div class="photo">'+(p.image?'<img src="'+esc2(p.image)+'" alt="'+esc2(p.name)+'" loading="lazy">':esc2(p.emoji||'📦'))+'</div><div class="pbody"><span class="tag">'+esc2(p.category||'অন্যান্য')+'</span><h3>'+esc2(p.name)+'</h3><div class="productfoot"><span class="price">'+money(p.retailPrice??p.price??0)+'</span></div></div></article>').join('')||'<div class="empty">এই মুহূর্তে কোনো পণ্য পাওয়া যায়নি।</div>';
  $('productGrid').querySelectorAll('[data-product-id]').forEach(card=>{
   const open=()=>window.PH.showDetail(card.getAttribute('data-product-id'));
   card.addEventListener('click',open);
