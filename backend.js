@@ -42,6 +42,26 @@ function customerMessage(s){$('customerAuthMessage').textContent=s}
 $('customerLoginForm').onsubmit=async e=>{e.preventDefault();if(!client)return customerMessage('ডেটাবেস সংযোগ নেই');const identifier=$('customerLoginIdentifier').value.trim(),password=$('customerLoginPassword').value;let result;if(identifier.includes('@')){result=await client.auth.signInWithPassword({email:identifier.toLowerCase(),password})}else{const phone=normalizePhone(identifier);if(!/^\+8801[3-9]\d{8}$/.test(phone))return customerMessage('সঠিক ইমেইল অথবা বাংলাদেশি মোবাইল নম্বর দিন');try{const response=await fetch(cfg.url+'/functions/v1/customer-login',{method:'POST',headers:{'Content-Type':'application/json','apikey':cfg.anonKey,'Authorization':'Bearer '+cfg.anonKey},body:JSON.stringify({phone,password})});const payload=await response.json();if(!response.ok||!payload.access_token)return customerMessage('লগইন হয়নি। নম্বর ও পাসওয়ার্ড মিলিয়ে দেখুন।');result=await client.auth.setSession({access_token:payload.access_token,refresh_token:payload.refresh_token})}catch(err){return customerMessage('মোবাইল লগইন সার্ভার এখনো চালু হয়নি। সেটআপ সম্পন্ন করতে হবে।')}}if(result.error)return customerMessage('লগইন হয়নি। ইমেইল/নম্বর ও পাসওয়ার্ড মিলিয়ে দেখুন।');hideModal('customerModal');user=result.data?.user|| (await client.auth.getUser()).data.user;updateCustomerUI();msg('কাস্টমার হিসেবে লগইন সফল হয়েছে')};
 $('customerSignupForm').onsubmit=async e=>{e.preventDefault();if(!client)return customerMessage('ডেটাবেস সংযোগ নেই');const phone=normalizePhone($('customerSignupPhone').value),email=$('customerSignupEmail').value.trim().toLowerCase(),name=$('customerSignupName').value.trim(),password=$('customerSignupPassword').value;if(!/^\\+8801[3-9]\\d{8}$/.test(phone))return customerMessage('সঠিক বাংলাদেশি মোবাইল নম্বর দিন');if(password.length<6)return customerMessage('পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে');const {data,error}=await client.auth.signUp({email,password,options:{data:{phone,full_name:name,account_type:'customer'}}});if(error)return customerMessage(error.message.includes('already registered')?'এই ইমেইল দিয়ে আগে অ্যাকাউন্ট খোলা হয়েছে। লগইন করুন।':error.message);localStorage.setItem('ph_customer_account',JSON.stringify({email,phone}));if(data.session){user=data.session.user;updateCustomerUI();hideModal('customerModal');} $('customerLoginIdentifier').value=email;$('customerLoginIdentifier').required=false;$('customerIdentifierField').classList.add('hidden');$('savedCustomerAccount').textContent='সংরক্ষিত অ্যাকাউন্ট: '+email;$('savedCustomerAccount').classList.remove('hidden');$('customerSignupPanel').classList.add('hidden');$('newAccountPrompt').classList.add('hidden');$('customerLoginPassword').value='';customerMessage(data.session?'অ্যাকাউন্ট তৈরি হয়েছে এবং আপনি লগইন হয়েছেন। পরেরবার এই ব্রাউজারে স্বয়ংক্রিয়ভাবে লগইন থাকবে।':'অ্যাকাউন্ট তৈরি হয়েছে। ইমেইল যাচাই সম্পন্ন করে প্রথমবার লগইন করুন; এরপর এই ব্রাউজারে লগইন সংরক্ষিত থাকবে।')};
 $('cartOpen').onclick=()=>{drawCart();showModal('cartModal')};
+function renderMultiProductPicker(){
+ const q=String($('multiProductSearch').value||'').trim().toLocaleLowerCase();
+ const list=products.filter(p=>String(p.name||'').toLocaleLowerCase().includes(q));
+ $('multiProductList').innerHTML=list.map(p=>'<div class="orderrow" style="display:flex;align-items:center;gap:10px"><input type="checkbox" class="multi-product-check" value="'+esc2(String(p.id))+'" style="width:20px;height:20px"><div style="flex:1;min-width:0"><b>'+esc2(p.name)+'</b><div class="sub">'+money(p.retailPrice??p.price??0)+'</div></div><input class="multi-product-qty" data-qty-for="'+esc2(String(p.id))+'" type="number" min="1" step="1" value="1" style="width:76px" aria-label="পরিমাণ"></div>').join('')||'<p class="sub">কোনো পণ্য পাওয়া যায়নি।</p>';
+}
+$('openMultiSelect').onclick=()=>{ $('multiProductSearch').value='';renderMultiProductPicker();showModal('multiSelectModal')};
+$('multiProductSearch').addEventListener('input',renderMultiProductPicker);
+$('addSelectedProducts').onclick=()=>{
+ const selected=Array.from(document.querySelectorAll('.multi-product-check:checked'));
+ if(!selected.length)return msg('অন্তত একটি পণ্য নির্বাচন করুন');
+ for(const check of selected){
+  const id=check.value,qtyInput=document.querySelector('[data-qty-for="'+CSS.escape(id)+'"]'),qty=Number(qtyInput?.value);
+  if(!Number.isSafeInteger(qty)||qty<1)return msg('প্রতিটি পণ্যের সঠিক পরিমাণ দিন');
+ }
+ for(const check of selected){
+  const id=check.value,qty=Number(document.querySelector('[data-qty-for="'+CSS.escape(id)+'"]').value);
+  window.PH.addToCart(id,'retail',qty);
+ }
+ hideModal('multiSelectModal');drawCart();showModal('cartModal');msg(selected.length+'টি পণ্য অর্ডারে যোগ হয়েছে');
+};
 $('logoutBtn').onclick=async()=>{if(client)await client.auth.signOut();user=null;isAdmin=false;$('admin').classList.remove('logged-in');updateCustomerUI();msg('লগআউট হয়েছে')};
 function setStatus(s){if(statusEl())statusEl().textContent=s}
 async function init(){
