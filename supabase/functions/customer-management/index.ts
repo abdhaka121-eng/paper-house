@@ -33,6 +33,13 @@ serve(async (req) => {
     const adminRows = await adminResponse.json();
     if (!Array.isArray(adminRows) || adminRows.length === 0) return json({ error: "Forbidden" }, 403);
 
+    const adminIdsResponse = await fetch(
+      url + "/rest/v1/admin_users?select=user_id",
+      { headers: { apikey: serviceKey, Authorization: "Bearer " + serviceKey } }
+    );
+    if (!adminIdsResponse.ok) return json({ error: "Admin list verification failed" }, 502);
+    const adminIds = new Set<string>((await adminIdsResponse.json()).map((row: { user_id: string }) => row.user_id));
+
     const customers: Array<Record<string, unknown>> = [];
     for (let page = 1; page <= 100; page++) {
       const usersResponse = await fetch(
@@ -44,7 +51,7 @@ serve(async (req) => {
       const users = Array.isArray(payload.users) ? payload.users : [];
       for (const u of users) {
         const metadata = u.user_metadata || {};
-        if (metadata.account_type === "admin") continue;
+        if (adminIds.has(u.id) || metadata.account_type === "admin") continue;
         customers.push({
           id: u.id,
           name: String(metadata.full_name || metadata.name || "").trim(),
