@@ -347,29 +347,30 @@ function updateDetailPurchaseTotal(){if(!currentDetailProduct)return;const qty=M
  $('singlePurchaseForm').onsubmit=async e=>{e.preventDefault();if(!client)return msg('অনলাইন অর্ডারের জন্য স্টোর সংযোগ প্রয়োজন');if(!singlePurchaseProduct)return msg('পণ্য নির্বাচন করা হয়নি');const btn=$('singlePurchaseSubmit');btn.disabled=true;btn.textContent='অর্ডার পাঠানো হচ্ছে…';const p=singlePurchaseProduct,price=Number(p.retailPrice??p.price??0);try{const {error}=await client.rpc('place_paper_house_order',{p_customer_name:$('singleBuyerName').value.trim(),p_phone:$('singleBuyerPhone').value.trim(),p_address:$('singleBuyerAddress').value.trim(),p_note:$('singleBuyerNote').value.trim(),p_items:[{product_id:p.id,quantity:singlePurchaseQty,price,price_type:'retail'}]});if(error)throw error;e.target.reset();hideModal('singlePurchaseModal');singlePurchaseProduct=null;msg('অর্ডার সফলভাবে গ্রহণ করা হয়েছে! আমরা যোগাযোগ করব।')}catch(err){msg('অর্ডার পাঠানো যায়নি: '+(err.message||err))}finally{btn.disabled=false;btn.textContent='অর্ডার নিশ্চিত করুন'}};
 
 
- // Reliable admin tab navigation lives in the backend bundle.
+ // Reliable delegated admin navigation for desktop, mobile and dynamically-added tabs.
  window.showTab=function(id,btn){
   const root=document.getElementById('admin');
   const target=document.getElementById(id);
   if(!root||!target||!root.contains(target))return;
+  const tabs=Array.from(root.querySelectorAll('.tabs .tab'));
+  if(!btn)btn=tabs.find(tab=>tab.dataset.adminTab===id);
   root.querySelectorAll('.panel').forEach(panel=>panel.classList.toggle('active',panel===target));
-  root.querySelectorAll('.tabs .tab').forEach(tab=>tab.classList.toggle('active',tab===btn));
-  if(!btn){
-   const tabs=Array.from(root.querySelectorAll('.tabs .tab'));
-   btn=tabs.find(tab=>(tab.getAttribute('onclick')||'').includes("'"+id+"'"));
-   if(btn)btn.classList.add('active');
-  }
-  target.scrollIntoView({behavior:'smooth',block:'nearest'});
+  tabs.forEach(tab=>tab.classList.toggle('active',tab===btn));
+  target.scrollIntoView({behavior:'auto',block:'start'});
  };
  const adminTabs=document.querySelector('#admin .tabs');
  if(adminTabs&&!adminTabs.dataset.navigationReady){
   adminTabs.dataset.navigationReady='1';
-  adminTabs.querySelectorAll('button.tab').forEach(tab=>{
-   const match=(tab.getAttribute('onclick')||'').match(/showTab\('([^']+)'/);
-   if(match)tab.dataset.adminTab=match[1];
-   tab.removeAttribute('onclick');
-   tab.addEventListener('click',()=>window.showTab(tab.dataset.adminTab,tab));
-  });
+  adminTabs.querySelectorAll('button.tab').forEach(tab=>tab.removeAttribute('onclick'));
+  adminTabs.addEventListener('click',event=>{
+   const tab=event.target.closest('button.tab');
+   if(!tab||!adminTabs.contains(tab))return;
+   const id=tab.dataset.adminTab;
+   if(!id)return;
+   event.preventDefault();
+   event.stopPropagation();
+   window.showTab(id,tab);
+  },true);
  }
 
 init();
