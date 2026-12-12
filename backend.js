@@ -91,7 +91,7 @@ function refreshProductSearchSuggestions(){
  const query=String(input.value||'').trim().toLocaleLowerCase();
  const matches=products.filter(p=>{const name=String(p.name||'').trim();return name&&(!query||name.toLocaleLowerCase().includes(query))});
  const unique=new Map();matches.forEach(p=>{const key=String(p.id??p.name);if(!unique.has(key))unique.set(key,p)});
- const list=Array.from(unique.values()).slice(0,100);
+ const list=Array.from(unique.values());
  box.innerHTML=list.map(p=>'<button type="button" data-search-product="'+esc2(String(p.id))+'"><span>'+esc2(p.name)+'</span><small>'+esc2(p.category||'')+'</small></button>').join('')||'<div style="padding:10px 12px;color:#777">কোনো পণ্য পাওয়া যায়নি</div>';
  box.classList.remove('hidden');
 }
