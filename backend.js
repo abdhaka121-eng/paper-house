@@ -122,6 +122,16 @@ window.chooseCategory=function(category){
 };
 window.renderProducts=renderProducts;
 let selectedProductImage=null,selectedLogo=null;
+function resetProductForm(){
+ const form=$('productForm');if(!form)return;
+ form.reset();
+ $('editId').value='';
+ $('pPreview').removeAttribute('src');
+ selectedProductImage=null;recoveredImageUrl='';
+ $('productFormTitle').textContent='নতুন পণ্য যোগ করুন';
+ if($('pCategory').options.length)$('pCategory').selectedIndex=0;
+}
+window.resetProductForm=resetProductForm;
 $('pImage').onchange=e=>{selectedProductImage=e.target.files[0]||null;if(selectedProductImage)$('pPreview').src=URL.createObjectURL(selectedProductImage)};
 $('productForm').onsubmit=async e=>{e.preventDefault();if(!isAdmin)return msg('প্রথমে অ্যাডমিন লগইন করুন');try{
  const id=$('editId').value,old=products.find(p=>String(p.id)===id);let image=old?.image||recoveredImageUrl||'';if(selectedProductImage){image=await uploadImage(selectedProductImage,'products');recoveredImageUrl='';}
