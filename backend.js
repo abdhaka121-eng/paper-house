@@ -181,7 +181,7 @@ function render(){
  $('brandName').textContent=settings.name;$('footerName').textContent=settings.name;document.title=settings.name+' — রঙিন স্টেশনারি শপ';
  const logo=$('brandLogo'),icon=$('brandIcon');if(settings.logo){logo.src=settings.logo;logo.classList.remove('hidden');icon.classList.add('hidden')}else{logo.classList.add('hidden');icon.classList.remove('hidden')}
  renderPrintingServices();
- $('categoryGrid').innerHTML=categories.map(c=>'<div class="cat" role="button" tabindex="0" data-category="'+esc2(String(c.name||''))+'"><span>'+esc2(c.emoji||'📦')+'</span>'+esc2(c.name||'')+'</div>').join('');
+ $('categoryGrid').innerHTML=getAdminCategoryItems().map(item=>item.type==='category'?'<div class="cat" role="button" tabindex="0" data-category="'+esc2(String(item.title||''))+'"><span>'+esc2(item.icon||'📦')+'</span>'+esc2(item.title||'')+'</div>':item.key==='service:cutting'?'<a class="home-benefit category-cutting-card" href="#paperCutting"><span class="benefit-icon">✂️</span><span><b>কাস্টম পেপার কাটিং</b><small>নিজের মাপে কাটিংয়ের অনুরোধ</small></span><span class="benefit-arrow">↗</span></a>':'<a class="home-benefit printing-category-card" href="#printingServices"><span class="benefit-icon">🖨️</span><span><b>আমাদের প্রিন্টিং সার্ভিস</b><small>সব ধরনের প্রিন্টিং অপশন</small></span><span class="benefit-arrow">↗</span></a>').join('');
  $('categoryGrid').querySelectorAll('[data-category]').forEach(card=>{
   const choose=()=>window.chooseCategory(card.getAttribute('data-category'));
   card.addEventListener('click',choose);
