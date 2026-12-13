@@ -1070,7 +1070,9 @@ body main{background:transparent}
 </style>
 
 <style>
-/* Keep the custom paper cutting section off the initial home page; reveal it only when its link is opened. */
+/* Custom paper cutting now lives inside the Categories section and remains visible there. */
+#paperCutting{display:block!important}
+/* Original target navigation remains supported. */
 #paperCutting{display:none!important}
 #paperCutting:target{display:block!important}
  .product-search-wrap{position:relative;flex:1;min-width:190px}.toolbar .product-search-wrap input{width:100%;min-width:0;box-sizing:border-box}.product-search-suggestions{position:absolute;z-index:1000;top:calc(100% + 5px);left:0;right:0;max-height: min(55vh,360px);overflow-y:auto;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 28px #0002;padding:5px}.product-search-suggestions.hidden{display:none}.product-search-suggestions button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:#fff;border:0;border-radius:8px;padding:10px 12px;color:var(--ink);cursor:pointer}.product-search-suggestions button:active,.product-search-suggestions button:hover{background:#f1edff}.product-search-suggestions small{color:#777;white-space:nowrap} .cartfloat.has-items{animation:phOrderPulse 1.15s ease-in-out infinite;transform-origin:center}@keyframes phOrderPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}</style>
@@ -1151,7 +1153,8 @@ body main{background:transparent}
  <div class="printing-all">✦ আপনার প্রয়োজন অনুযায়ী প্রিন্টিংয়ের অনুরোধ জানান ✦</div>
 </section>
 
-<section class="cut-studio" id="paperCutting">
+
+<section class="section" id="categories"><div class="sectionhead"><div><h2>ক্যাটাগরি ঘুরে দেখুন 🌈</h2><p class="sub">আপনার প্রয়োজনীয় পণ্যটি খুঁজে নিন</p></div></div><div class="categories" id="categoryGrid"></div><section class="cut-studio" id="paperCutting">
  <div class="cut-studio-head">
   <span class="cut-studio-kicker">PAPER HOUSE • CUSTOM CUTTING</span>
   <h2>আপনার মাপ, আমাদের নিখুঁত কাটিং</h2>
@@ -1186,7 +1189,7 @@ body main{background:transparent}
   </div>
  </div>
 </section>
-<section class="section" id="categories"><div class="sectionhead"><div><h2>ক্যাটাগরি ঘুরে দেখুন 🌈</h2><p class="sub">আপনার প্রয়োজনীয় পণ্যটি খুঁজে নিন</p></div></div><div class="categories" id="categoryGrid"></div></section>
+</section>
 <section class="section" id="products"><div class="sectionhead"><div><h2>আমাদের পণ্যসমূহ 🛍️</h2><p class="sub">পছন্দের পণ্য বেছে নিন</p></div></div><div class="toolbar"><div class="product-search-wrap"><input id="search" placeholder="পণ্যের নাম লিখে খুঁজুন..." oninput="renderProducts()" autocomplete="off" aria-label="পণ্যের নাম লিখে খুঁজুন"><div id="productSearchSuggestions" class="product-search-suggestions hidden"></div></div><select id="filter" onchange="renderProducts()"><option value="">সব ক্যাটাগরি</option></select></div><div class="products" id="productGrid"></div></section></main>
 <section class="adminwrap" id="admin"><div class="admin"><div class="adminhead"><div><h2>⚙️ অ্যাডমিন ড্যাশবোর্ড</h2><p class="sub">ওয়েবসাইট ও পণ্য নিজের মতো সাজান</p></div><span class="tag">ADMIN PANEL</span></div><div class="tabs"><button class="tab active" type="button" data-admin-tab="productsAdmin">পণ্য ম্যানেজ</button><button class="tab" type="button" data-admin-tab="categoriesAdmin">ক্যাটাগরি</button><button class="tab" type="button" data-admin-tab="settingsAdmin">সাইট সেটিংস</button><button class="tab" type="button" data-admin-tab="printingAdmin">প্রিন্টিং সার্ভিস</button><button class="tab" type="button" data-admin-tab="whatsappAdmin">WhatsApp সেটিংস</button></div>
 <div class="panel active" id="productsAdmin"><h3 id="productFormTitle">নতুন পণ্য যোগ করুন</h3><form id="productForm" class="formgrid"><input type="hidden" id="editId"><div class="field"><label>পণ্যের নাম</label><input id="pName" required placeholder="যেমন: রঙিন পেন্সিল"></div><div class="field"><label>ক্যাটাগরি</label><select id="pCategory" required></select></div><div class="field" id="pPageCountField" hidden><label for="pPageCount">নির্দিষ্ট পৃষ্ঠা সংখ্যা (খাতা/কাগজ) — ঐচ্ছিক</label><input id="pPageCount" type="number" min="1" step="1" placeholder="না বসালে কাস্টমার নিজে লিখতে পারবে"><small class="sub">এখানে সংখ্যা দিলে কাস্টমার সেটিই দেখবে; ফাঁকা রাখলে কাস্টমার নিজের পৃষ্ঠা সংখ্যা লিখবে।</small></div><div class="field"><label>প্রাথমিক স্টক পরিমাণ</label><input id="pStock" type="number" min="0" step="0.01" value="0" required><small class="sub">নির্বাচিত ক্যাটাগরির এককে স্টক লিখুন</small></div><div class="field"><label>খুচরা মূল্য (৳)</label><input id="pRetailPrice" type="number" min="0" step="0.01" placeholder="খুচরা মূল্য" required></div><div class="field full"><small class="sub">পাইকারি মূল্য জানতে কাস্টমার WhatsApp-এ যোগাযোগ করবেন।</small></div><div class="field"><label>ইমোজি (ছবি না থাকলে)</label><input id="pEmoji" value="📚" maxlength="6"></div><div class="field full"><label>পণ্যের ছবি আপলোড</label><input id="pImage" type="file" accept="image/*"><img id="pPreview" class="preview" alt="ছবির প্রিভিউ"></div><div class="field full"><label>বিবরণ</label><textarea id="pDescription" rows="2" placeholder="পণ্যের সংক্ষিপ্ত বিবরণ"></textarea></div><div class="field full"><div><button class="primary" type="submit">💾 সংরক্ষণ করুন</button> <button class="secondary" type="button" onclick="resetProductForm()">বাতিল</button></div></div></form><h3>পণ্যের তালিকা</h3><div id="adminProducts" class="admin-product-grid" aria-label="পণ্যের তালিকা"></div></div>
