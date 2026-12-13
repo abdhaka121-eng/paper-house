@@ -1140,7 +1140,8 @@ body main{background:transparent}
 <div class="paper-flight flight-five"></div><div class="paper-flight flight-six"></div>
 <div class="factory-spark spark-one">✦</div><div class="factory-spark spark-two">✧</div></div></section>
 
-<section class="section" id="categories"><div class="sectionhead"><div><h2>ক্যাটাগরি ঘুরে দেখুন 🌈</h2><p class="sub">আপনার প্রয়োজনীয় পণ্যটি খুঁজে নিন</p></div></div><div class="category-cards-layout"><div class="categories" id="categoryGrid"></div>
+<section class="section" id="categories">
+<div class="category-feature-banner"><div class="sectionhead"><div><h2>ক্যাটাগরি ঘুরে দেখুন 🌈</h2><p class="sub">আপনার প্রয়োজনীয় পণ্যটি খুঁজে নিন</p></div></div><div class="category-cards-layout"><div class="categories" id="categoryGrid"></div>
  <a class="home-benefit category-cutting-card" href="#paperCutting"><span class="benefit-icon">✂️</span><span><b>কাস্টম পেপার কাটিং</b><small>নিজের মাপে কাটিংয়ের অনুরোধ</small></span><span class="benefit-arrow">↗</span></a>
  <a class="home-benefit printing-category-card" href="#printingServices"><span class="benefit-icon">🖨️</span><span><b>আমাদের প্রিন্টিং সার্ভিস</b><small>সব ধরনের প্রিন্টিং অপশন</small></span><span class="benefit-arrow">↗</span></a></div>
 <section class="printing-services" id="printingServices" aria-label="প্রিন্টিং সার্ভিস">
@@ -1183,6 +1184,7 @@ body main{background:transparent}
   </div>
  </div>
 </section>
+</div>
 </section>
 <section class="section" id="products"><div class="sectionhead"><div><h2>আমাদের পণ্যসমূহ 🛍️</h2><p class="sub">পছন্দের পণ্য বেছে নিন</p></div></div><div class="toolbar"><div class="product-search-wrap"><input id="search" placeholder="পণ্যের নাম লিখে খুঁজুন..." oninput="renderProducts()" autocomplete="off" aria-label="পণ্যের নাম লিখে খুঁজুন"><div id="productSearchSuggestions" class="product-search-suggestions hidden"></div></div><select id="filter" onchange="renderProducts()"><option value="">সব ক্যাটাগরি</option></select></div><div class="products" id="productGrid"></div></section></main>
 <section class="adminwrap" id="admin"><div class="admin"><div class="adminhead"><div><h2>⚙️ অ্যাডমিন ড্যাশবোর্ড</h2><p class="sub">ওয়েবসাইট ও পণ্য নিজের মতো সাজান</p></div><span class="tag">ADMIN PANEL</span></div><div class="tabs"><button class="tab active" type="button" data-admin-tab="productsAdmin">পণ্য ম্যানেজ</button><button class="tab" type="button" data-admin-tab="categoriesAdmin">ক্যাটাগরি</button><button class="tab" type="button" data-admin-tab="settingsAdmin">সাইট সেটিংস</button><button class="tab" type="button" data-admin-tab="printingAdmin">প্রিন্টিং সার্ভিস</button><button class="tab" type="button" data-admin-tab="whatsappAdmin">WhatsApp সেটিংস</button></div>
@@ -1373,5 +1375,27 @@ main#home>.hero{display:none!important}
  .category-cards-layout .printing-category-card .benefit-icon{width:43px;height:43px;border-radius:13px;font-size:27px}
  .category-cards-layout .printing-category-card b{font-size:12px}
  .category-cards-layout .printing-category-card small{font-size:10px}
+}
+</style>
+
+
+<style id="paper-house-category-feature-banner">
+/* One separate banner-like outer body contains the category heading, tiles and service sections. */
+#categories .category-feature-banner{
+  width:100%;
+  padding:clamp(14px,2.4vw,28px);
+  border:2px solid #a9dfc0;
+  border-radius:26px;
+  background:linear-gradient(135deg,#f0fff6 0%,#f2f8ff 48%,#fff8ed 100%);
+  box-shadow:0 12px 32px rgba(35,125,75,.10),inset 0 1px 0 #fff;
+}
+#categories .category-feature-banner>.sectionhead{margin-bottom:18px}
+#categories .category-feature-banner>.category-cards-layout{margin-bottom:22px}
+#categories .category-feature-banner>#printingServices,
+#categories .category-feature-banner>#paperCutting{margin-left:0;margin-right:0;width:100%}
+@media(max-width:560px){
+ #categories .category-feature-banner{padding:11px;border-radius:19px;border-width:1.5px}
+ #categories .category-feature-banner>.sectionhead{margin-bottom:13px}
+ #categories .category-feature-banner>.category-cards-layout{margin-bottom:16px}
 }
 </style>
