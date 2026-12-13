@@ -198,6 +198,10 @@ function render(){
  $('year').textContent=new Date().getFullYear();drawCart();
 }
 window.chooseCategory=function(category){
+ // Switching to a product category closes any previously opened service section.
+ if(location.hash==='#printingServices'||location.hash==='#paperCutting'){
+  history.replaceState(null,'',location.pathname+location.search);
+ }
  const name=String(category||'').trim(),filter=$('filter');
  filter.value=Array.from(filter.options).some(o=>o.value===name)?name:'';
  renderProducts();
