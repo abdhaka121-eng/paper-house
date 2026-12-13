@@ -1106,6 +1106,15 @@ body main{background:transparent}
 .paper-brand-layout{justify-content:space-between!important;min-height:126px!important}
 .paper-brand-layout>.factory-art{display:block!important;position:relative!important;flex:0 0 168px!important;width:400px!important;height:310px!important;min-height:310px!important;max-height:310px!important;max-width:none!important;margin:0!important;zoom:.42!important;overflow:hidden!important;border-radius:12px!important}
 .paper-brand-layout>.factory-art .paper-production-scene{display:block!important}
+/* Reliable restored animated paper machine layout */
+.paper-brand-layout{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;min-height:138px!important;overflow:visible!important}
+.paper-brand-layout>.factory-art.restored-header-machine{display:block!important;visibility:visible!important;position:relative!important;inset:auto!important;flex:0 0 160px!important;width:400px!important;height:310px!important;min-height:310px!important;max-height:310px!important;max-width:none!important;margin:0 -240px 0 0!important;transform:scale(.40)!important;transform-origin:left center!important;overflow:visible!important;zoom:1!important;z-index:2!important}
+.paper-brand-layout>.factory-art.restored-header-machine .paper-production-scene{display:block!important;visibility:visible!important}
+.paper-brand-layout>.factory-art.restored-header-machine *{animation-play-state:running!important}
+@media(max-width:560px){
+ .paper-brand-layout{min-height:112px!important;gap:4px!important}
+ .paper-brand-layout>.factory-art.restored-header-machine{flex-basis:118px!important;width:400px!important;height:310px!important;min-height:310px!important;max-height:310px!important;margin-right:-282px!important;transform:scale(.295)!important}
+}
 /* Compact, uncluttered storefront brand header */
 .paper-brand-banner{padding:8px 3%!important;background:linear-gradient(110deg,#f1f7ff,#f8f3ff,#fff8f1)!important}
 .paper-brand-card{min-height:0!important;padding:10px 16px!important;border:1px solid #e4def5!important;border-radius:18px!important;background:linear-gradient(105deg,#fff,#f8faff)!important;box-shadow:0 5px 18px rgba(48,35,91,.09)!important;animation:none!important}
@@ -1317,21 +1326,26 @@ main#home>.hero{display:none!important}
 }
 @media(prefers-reduced-motion:reduce){.paper-brand-layout>.factory-art *{animation:none!important}}
 </style>
-<script id="paper-house-clean-floating-actions-v2">
+<script id="paper-house-clean-floating-actions-v3">
 (function(){
  function arrangePaperHouseTop(){
   const layout=document.querySelector('.paper-brand-layout');
   const hero=document.querySelector('main#home>.hero');
+  const art=document.querySelector('main#home>.hero .factory-art');
   const orders=document.getElementById('myOrdersNav');
   const cart=document.getElementById('cartOpen');
+  if(layout&&art){
+   layout.appendChild(art);
+   art.classList.add('restored-header-machine');
+   art.style.setProperty('display','block','important');
+   art.style.setProperty('visibility','visible','important');
+  }
   if(layout){
    const copy=layout.querySelector('.hero-copy');
-   const art=layout.querySelector('.factory-art')||hero?.querySelector('.factory-art');
    if(copy)copy.remove();
-   if(art&&art.parentElement!==layout)layout.appendChild(art);
    layout.dataset.cleanHeader='yes';
   }
-  if(hero)hero.style.display='none';
+  if(hero)hero.style.setProperty('display','none','important');
   if(orders){
    orders.classList.add('floating-my-orders');
    if(orders.parentElement!==document.body)document.body.appendChild(orders);
