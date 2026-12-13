@@ -1105,7 +1105,7 @@ body main{background:transparent}
 <section class="paper-brand-banner" aria-label="Paper House">
   <div class="paper-brand-card">
     <div class="paper-brand-layout">
-      <div class="paper-brand-logo"><span id="brandIcon" class="brandmark">✏️</span><img id="brandLogo" class="hidden" alt="লোগো"></div>
+      <div class="paper-brand-logo"><span id="brandIcon" class="brandmark">✏️</span><img id="brandLogo" class="hidden" alt="লোগো"><span class="green-paper-wordmark">Green<br>Paper</span></div>
       <div class="paper-brand-copy">
         <div class="showcase-title"><span id="brandName">Paper House</span></div>
         <p>আপনার প্রতিদিনের রঙিন স্টেশনারি সঙ্গী</p>
@@ -1318,3 +1318,16 @@ main#home>.hero{display:none!important}
   else combinePaperHouseHeader();
 })();
 </script>
+
+<style id="green-paper-wordmark-style">
+.paper-brand-layout{grid-template-columns:clamp(130px,17vw,185px) minmax(0,1fr) clamp(110px,20vw,230px)!important}
+.paper-brand-logo{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:5px!important;padding:3px!important;overflow:visible!important}
+.paper-brand-logo img,.paper-brand-logo .brandmark{width:54%!important;height:auto!important;max-height:100%!important;flex:0 1 54%!important;object-fit:contain!important}
+.paper-brand-logo .green-paper-wordmark{display:block;flex:0 0 auto;color:#188447;font-weight:900;font-size:clamp(12px,1.55vw,20px);line-height:1.02;letter-spacing:-.4px;text-align:left;white-space:nowrap}
+@media(max-width:650px){
+ .paper-brand-layout{grid-template-columns:106px minmax(0,1fr) 84px!important;gap:5px!important}
+ .paper-brand-logo{height:65px!important;gap:3px!important;padding:1px!important}
+ .paper-brand-logo img,.paper-brand-logo .brandmark{width:51%!important;flex-basis:51%!important}
+ .paper-brand-logo .green-paper-wordmark{font-size:10px;letter-spacing:-.3px}
+}
+</style>
