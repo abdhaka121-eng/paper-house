@@ -8,7 +8,7 @@ LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$
 DECLARE
  item jsonb; product_row public.products%rowtype;
  safe_items jsonb:='[]'::jsonb; order_total numeric(12,2):=0;
- qty integer; new_order_id bigint;
+ qty integer; pages integer; new_order_id bigint;
 BEGIN
  IF length(trim(coalesce(p_customer_name,'')))<2 OR length(trim(coalesce(p_phone,'')))<10 OR length(trim(coalesce(p_address,'')))<8 THEN
   RAISE EXCEPTION 'নাম, ফোন ও পূর্ণ ঠিকানা সঠিকভাবে দিন';
@@ -20,9 +20,13 @@ BEGIN
   qty:=greatest(1,least(50,coalesce((item->>'quantity')::integer,1)));
   SELECT * INTO product_row FROM public.products WHERE id=(item->>'product_id')::uuid AND active=true;
   IF NOT FOUND THEN RAISE EXCEPTION 'একটি পণ্য আর পাওয়া যাচ্ছে না'; END IF;
+  pages:=coalesce(product_row.page_count,nullif(item->>'page_count','')::integer);
+  IF (product_row.category_name ILIKE '%খাতা%' OR product_row.category_name ILIKE '%নোটবুক%' OR product_row.category_name ILIKE '%কাগজ%' OR product_row.category_name ILIKE '%notebook%' OR product_row.category_name ILIKE '%paper%') AND (pages IS NULL OR pages<1) THEN
+   RAISE EXCEPTION 'খাতা/কাগজের পৃষ্ঠা সংখ্যা লিখুন';
+  END IF;
   order_total:=order_total+(product_row.price*qty);
   safe_items:=safe_items||jsonb_build_array(jsonb_build_object(
-   'product_id',product_row.id,'name',product_row.name,'price',product_row.price,'quantity',qty
+   'product_id',product_row.id,'name',product_row.name,'price',product_row.price,'quantity',qty,'page_count',pages
   ));
  END LOOP;
  INSERT INTO public.orders(customer_name,phone,address,note,items,total,status,customer_user_id,updated_at)
