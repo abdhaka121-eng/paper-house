@@ -1153,8 +1153,8 @@ body main{background:transparent}
 </section>
 
 
-<section class="section" id="categories"><div class="sectionhead"><div><h2>ক্যাটাগরি ঘুরে দেখুন 🌈</h2><p class="sub">আপনার প্রয়োজনীয় পণ্যটি খুঁজে নিন</p></div></div><div class="categories" id="categoryGrid"></div>
- <a class="home-benefit" href="#paperCutting"><span class="benefit-icon">✂️</span><span><b>কাস্টম পেপার কাটিং</b><small>নিজের মাপে কাটিংয়ের অনুরোধ</small></span><span class="benefit-arrow">↗</span></a><section class="cut-studio" id="paperCutting">
+<section class="section" id="categories"><div class="sectionhead"><div><h2>ক্যাটাগরি ঘুরে দেখুন 🌈</h2><p class="sub">আপনার প্রয়োজনীয় পণ্যটি খুঁজে নিন</p></div></div><div class="category-cards-layout"><div class="categories" id="categoryGrid"></div>
+ <a class="home-benefit category-cutting-card" href="#paperCutting"><span class="benefit-icon">✂️</span><span><b>কাস্টম পেপার কাটিং</b><small>নিজের মাপে কাটিংয়ের অনুরোধ</small></span><span class="benefit-arrow">↗</span></a></div><section class="cut-studio" id="paperCutting">
  <div class="cut-studio-head">
   <span class="cut-studio-kicker">PAPER HOUSE • CUSTOM CUTTING</span>
   <h2>আপনার মাপ, আমাদের নিখুঁত কাটিং</h2>
@@ -1333,4 +1333,27 @@ main#home>.hero{display:none!important}
  .paper-brand-logo img,.paper-brand-logo .brandmark{width:51%!important;flex-basis:51%!important}
  .paper-brand-logo .green-paper-wordmark{font-size:10px;letter-spacing:-.3px}
 }
+
+/* Match the custom-cutting shortcut to the exact category-card grid sizing. */
+.category-cards-layout{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:15px}
+.category-cards-layout .categories{display:contents}
+.category-cards-layout .category-cutting-card{
+ min-height:142px;padding:16px 9px;border:1px solid #ffffffd9;border-radius:20px;
+ background:linear-gradient(145deg,#fff7f0,#fce4d6);box-shadow:0 7px 20px #38245b12,inset 0 1px 0 #fff;
+ color:#30234d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+ text-align:center;text-decoration:none;transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease
+}
+.category-cards-layout .category-cutting-card .benefit-icon{width:58px;height:58px;flex:none;border-radius:18px;background:#ffffffb8;box-shadow:0 4px 13px #30204b12;font-size:34px}
+.category-cards-layout .category-cutting-card b{display:block;font-size:14px;font-weight:850;line-height:1.35}
+.category-cards-layout .category-cutting-card small{display:block;margin-top:4px;color:#716d83;font-size:11px;line-height:1.4}
+.category-cards-layout .category-cutting-card .benefit-arrow{display:none}
+.category-cards-layout .category-cutting-card:hover,.category-cards-layout .category-cutting-card:focus-visible{transform:translateY(-5px);box-shadow:0 13px 26px #39265c20;border-color:#c8b5f3;outline:none}
+@media(max-width:560px){
+ .category-cards-layout{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+ .category-cards-layout .category-cutting-card{min-height:108px;padding:10px 4px;border-radius:15px;gap:7px;font-size:12px;line-height:1.3;overflow-wrap:anywhere}
+ .category-cards-layout .category-cutting-card .benefit-icon{width:43px;height:43px;border-radius:13px;font-size:27px}
+ .category-cards-layout .category-cutting-card b{font-size:12px}
+ .category-cards-layout .category-cutting-card small{font-size:10px}
+}
+
 </style>
