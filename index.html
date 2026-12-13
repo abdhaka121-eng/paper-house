@@ -1570,3 +1570,23 @@ body{
 }
 
 </style>
+
+
+<style id="paper-house-product-friendly-pearl-background">
+/* Softer page canvas so white product cards and product photos stand out clearly.
+   Keep existing midnight-blue and metallic-gold brand panels and all product cards unchanged. */
+body{
+  background-color:#edf0f5!important;
+  background-image:
+    radial-gradient(ellipse at 12% 8%,rgba(220,229,241,.92) 0%,rgba(220,229,241,0) 42%),
+    radial-gradient(ellipse at 88% 38%,rgba(245,230,199,.58) 0%,rgba(245,230,199,0) 38%),
+    linear-gradient(145deg,#f4f5f7 0%,#e8edf4 48%,#f2eee6 100%)!important;
+  background-position:center top!important;
+  background-size:100% 100%,100% 100%,100% 100%!important;
+  background-repeat:no-repeat!important;
+  background-attachment:fixed!important;
+}
+@media(max-width:650px){
+  body{background-attachment:scroll!important}
+}
+</style>
