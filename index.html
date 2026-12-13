@@ -1254,3 +1254,67 @@ body main{background:transparent}
 </style>
 
 </body></html>
+
+<!-- Paper House compact combined top banner: approved layout -->
+<style id="paper-house-combined-top-banner-v1">
+.paper-brand-banner{width:100%;padding:8px 2%;margin:0!important;background:linear-gradient(110deg,#eaf6ff,#f8f3ff,#fff5ed)}
+.paper-brand-card{width:100%;max-width:1500px;margin:0 auto;padding:9px 12px;border:2px solid #d9eaff;border-radius:22px;background:linear-gradient(105deg,#fff 0%,#f7fbff 55%,#fff 100%);box-shadow:0 8px 24px rgba(38,77,140,.12);overflow:hidden}
+.paper-brand-layout{display:grid;grid-template-columns:clamp(68px,9vw,112px) minmax(0,1fr) clamp(110px,20vw,230px);align-items:center;gap:clamp(8px,1.5vw,20px);width:100%}
+.paper-brand-logo{width:100%;height:clamp(58px,8vw,94px);display:grid;place-items:center;min-width:0}
+.paper-brand-logo img{object-fit:contain!important}
+.paper-brand-copy{display:none!important}
+.paper-brand-layout>.hero-copy{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px;padding:0!important}
+.paper-brand-layout>.hero-copy .eyebrow{margin:0!important;font-size:clamp(15px,2.15vw,27px)!important;line-height:1.15!important;white-space:normal!important}
+.paper-brand-layout>.hero-copy h1{margin:3px 0!important;font-size:clamp(13px,1.8vw,22px)!important;line-height:1.28!important;color:#202c55!important}
+.paper-brand-layout>.hero-copy p{margin:0!important;max-width:none!important;font-size:clamp(10px,1.15vw,14px)!important;line-height:1.35!important;color:#244a91!important}
+.paper-brand-layout>.hero-copy .cta{display:none!important}
+.paper-brand-layout>.factory-art{width:100%!important;height:clamp(82px,12vw,145px)!important;min-height:0!important;max-height:none!important;margin:0!important;border-radius:13px!important;overflow:hidden!important;zoom:.43}
+.paper-brand-layout>.factory-art .paper-production-scene{transform:scale(.78);transform-origin:top center}
+.paper-brand-layout>.factory-art .factory-halo{transform:translate(-50%,-50%) scale(.65)}
+.paper-brand-actions{display:flex;justify-content:flex-end;gap:7px;margin-top:7px}
+.paper-brand-actions button{padding:7px 11px;border-radius:9px;font-size:12px}
+body>.nav{display:none!important}
+main#home>.hero{display:none!important}
+@media(max-width:650px){
+ .paper-brand-banner{padding:5px 2%}
+ .paper-brand-card{padding:7px;border-radius:15px}
+ .paper-brand-layout{grid-template-columns:54px minmax(0,1fr) 84px;gap:5px}
+ .paper-brand-logo{height:65px}
+ .paper-brand-layout>.hero-copy .eyebrow{font-size:clamp(12px,3.3vw,18px)!important;letter-spacing:0!important}
+ .paper-brand-layout>.hero-copy h1{font-size:clamp(10px,2.65vw,14px)!important;line-height:1.25!important}
+ .paper-brand-layout>.hero-copy p{font-size:clamp(8px,2.05vw,11px)!important;line-height:1.3!important}
+ .paper-brand-layout>.factory-art{height:70px!important;zoom:.25}
+ .paper-brand-actions{gap:4px;margin-top:5px}
+ .paper-brand-actions button{font-size:10px;padding:6px 8px}
+}
+@media(prefers-reduced-motion:reduce){.paper-brand-layout>.factory-art *{animation:none!important}}
+</style>
+<script id="paper-house-combine-top-banner-v1">
+(function(){
+  function combinePaperHouseHeader(){
+    const layout=document.querySelector('.paper-brand-layout');
+    const hero=document.querySelector('main#home>.hero');
+    const nav=document.querySelector('body>.nav');
+    if(!layout||!hero||layout.dataset.combined==='yes')return;
+    const copy=hero.querySelector('.hero-copy');
+    const machine=hero.querySelector('.heroart.factory-art');
+    if(!copy||!machine)return;
+    const cta=copy.querySelector('.cta');
+    if(cta)cta.remove();
+    layout.appendChild(copy);
+    layout.appendChild(machine);
+    const actions=document.createElement('div');
+    actions.className='paper-brand-actions';
+    const orders=document.getElementById('myOrdersNav');
+    const login=document.getElementById('customerNavOpen');
+    if(orders)actions.appendChild(orders);
+    if(login)actions.appendChild(login);
+    if(actions.children.length)layout.parentElement.appendChild(actions);
+    if(nav)nav.style.display='none';
+    hero.style.display='none';
+    layout.dataset.combined='yes';
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',combinePaperHouseHeader,{once:true});
+  else combinePaperHouseHeader();
+})();
+</script>
