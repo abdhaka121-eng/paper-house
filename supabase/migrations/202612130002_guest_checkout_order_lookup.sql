@@ -51,7 +51,7 @@ LANGUAGE sql SECURITY DEFINER SET search_path=public STABLE AS $$
         coalesce(o.fulfillment_stage,1)::smallint,o.cancel_reason,o.created_at
  FROM public.orders o
  WHERE lower(trim(o.customer_name))=lower(trim(coalesce(p_customer_name,'')))
-   AND regexp_replace(o.phone,'[^0-9]','','g')=regexp_replace(coalesce(p_phone,''),'[^0-9]','','g')
+   AND right(regexp_replace(o.phone,'[^0-9]','','g'),10)=right(regexp_replace(coalesce(p_phone,''),'[^0-9]','','g'),10)
  ORDER BY o.created_at DESC
  LIMIT 50;
 $$;
