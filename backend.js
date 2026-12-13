@@ -79,7 +79,7 @@ function setStatus(s){if(statusEl())statusEl().textContent=s}
 async function init(){
  if(!cfg.url||!cfg.anonKey||cfg.url.includes('YOUR_')||!window.supabase){setStatus('ডেটাবেস সংযোগ নেই — ডেমো পণ্য দেখানো হচ্ছে।');$('admin').classList.remove('logged-in');render();return}
  client=window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
- try{const {data,error}=await client.from('site_settings').select('*').eq('id',1).maybeSingle();if(!error&&data){settings={name:data.site_name||'Paper House',logo:data.logo_url||''};categoryServiceOrder=Array.isArray(data.category_service_order)&&data.category_service_order.length===2&&data.category_service_order.every(x=>['cutting','printing'].includes(x))?data.category_service_order:['cutting','printing'];if(Array.isArray(data.printing_services)&&data.printing_services.length){const defaults=printingServices.slice();const saved=data.printing_services.map(x=>{const def=defaults.find(d=>d.id===x.id);if(!def)return x;if(x.id==='cover'){const prior=Array.isArray(x.options)?x.options:[];return {...def,...x,description:def.description,options:def.options.map(o=>{const savedOption=prior.find(p=>p.id===o.id)||{};return {...o,...savedOption,image:savedOption.image||o.image}})}}return (x.id==='exam'||x.id==='poster')?{...def,...x,options:Array.isArray(x.options)&&x.options.length?x.options.map(o=>({...o,image:({'assets/exam-general.svg':'assets/exam-general.jpg','assets/exam-custom.svg':'assets/exam-custom.jpg','assets/exam-pages.svg':'assets/exam-pages.jpg','assets/exam-format.svg':'assets/exam-format.jpg'}[o.image]||o.image)})):(def.options||[])}:x.id==='other'?{...def,...x,options:def.options.map(o=>{const p=(Array.isArray(x.options)?x.options:[]).find(v=>String(v.id)===String(o.id))||{};return {...o,...p,image:p.image||o.image}})}:x});printingServices=[...saved,...defaults.filter(d=>!saved.some(x=>String(x.id)===String(d.id)))];}whatsappSettings={enabled:!!data.whatsapp_enabled,number:data.whatsapp_number||''};}
+ try{const {data,error}=await client.from('site_settings').select('*').eq('id',1).maybeSingle();if(!error&&data){settings={name:data.site_name||'Paper House',logo:data.logo_url||''};categoryServiceOrder=Array.isArray(data.category_service_order)?data.category_service_order.filter(x=>typeof x==='string'):['cutting','printing'];if(Array.isArray(data.printing_services)&&data.printing_services.length){const defaults=printingServices.slice();const saved=data.printing_services.map(x=>{const def=defaults.find(d=>d.id===x.id);if(!def)return x;if(x.id==='cover'){const prior=Array.isArray(x.options)?x.options:[];return {...def,...x,description:def.description,options:def.options.map(o=>{const savedOption=prior.find(p=>p.id===o.id)||{};return {...o,...savedOption,image:savedOption.image||o.image}})}}return (x.id==='exam'||x.id==='poster')?{...def,...x,options:Array.isArray(x.options)&&x.options.length?x.options.map(o=>({...o,image:({'assets/exam-general.svg':'assets/exam-general.jpg','assets/exam-custom.svg':'assets/exam-custom.jpg','assets/exam-pages.svg':'assets/exam-pages.jpg','assets/exam-format.svg':'assets/exam-format.jpg'}[o.image]||o.image)})):(def.options||[])}:x.id==='other'?{...def,...x,options:def.options.map(o=>{const p=(Array.isArray(x.options)?x.options:[]).find(v=>String(v.id)===String(o.id))||{};return {...o,...p,image:p.image||o.image}})}:x});printingServices=[...saved,...defaults.filter(d=>!saved.some(x=>String(x.id)===String(d.id)))];}whatsappSettings={enabled:!!data.whatsapp_enabled,number:data.whatsapp_number||''};}
  await loadPublicData();const {data:s}=await client.auth.getSession();if(s.session){user=s.session.user;await checkAdmin()}setStatus('অনলাইন স্টোর সংযুক্ত ✓');client.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;if(!user){isAdmin=false;$('admin').classList.remove('logged-in')}updateCustomerUI();if(user)setTimeout(refreshCustomerOrders,0);setTimeout(checkAdmin,0)});
  }catch(e){setStatus('সংযোগ সমস্যা: '+e.message)}
 }
@@ -194,7 +194,7 @@ function render(){
  $('pCategory').innerHTML=categories.map(c=>'<option value="'+esc2(String(c.name||''))+'">'+esc2(c.name||'')+'</option>').join('');
  $('pCategory').onchange=()=>{$('pPageCountField').hidden=!isPageCountCategory($('pCategory').value);if($('pPageCountField').hidden)$('pPageCount').value='';};$('pPageCountField').hidden=!isPageCountCategory($('pCategory').value);
  if(isAdmin){$('adminProducts').innerHTML=products.map(p=>'<article class="admin-product-card" role="button" tabindex="0" aria-label="'+esc2(p.name)+' সম্পাদনা" onclick="window.PH.edit(\''+esc2(String(p.id))+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();window.PH.edit(\''+esc2(String(p.id))+'\')}">'+(p.image?'<img src="'+esc2(p.image)+'" alt="'+esc2(p.name)+'" loading="lazy">':'<div class="admin-product-emoji">'+esc2(p.emoji||'📦')+'</div>')+'<div class="admin-product-name">'+esc2(p.name)+'</div><div class="admin-product-meta">'+esc2(p.category)+'</div><div class="admin-product-price">'+money(p.price)+'</div><div class="admin-product-meta">স্টক: '+Number(p.stock||0).toLocaleString('bn-BD')+' '+esc2(unitFor(p.category))+'</div><div class="admin-product-actions"><button type="button" class="secondary" onclick="event.stopPropagation();window.PH.edit(\''+esc2(String(p.id))+'\')">এডিট</button><button type="button" class="danger" onclick="event.stopPropagation();window.PH.del(\''+esc2(String(p.id))+'\')">মুছুন</button></div></article>').join('')||'<div class="empty">কোনো পণ্য নেই</div>';
- $('adminCategories').innerHTML=categories.map((c,i)=>'<div class="admin-category-row" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;margin:8px 0;border:1px solid #e8e2f2;border-radius:12px;background:#fff"><span style="flex:1;min-width:130px">'+esc2(c.emoji)+' '+esc2(c.name)+' — '+esc2(c.unit||'পিস')+'</span><button type="button" class="secondary" '+(i===0?'disabled':'')+' aria-label="উপরে নিন" onclick="window.PH.moveCategory(\''+String(c.id||'')+'\',-1)">↑ আগে</button><button type="button" class="secondary" '+(i===categories.length-1?'disabled':'')+' aria-label="নিচে নিন" onclick="window.PH.moveCategory(\''+String(c.id||'')+'\',1)">↓ পরে</button><button type="button" class="danger" onclick="window.PH.delCat(\''+String(c.id||'')+'\')">মুছুন</button></div>').join('')}
+ $('adminCategories').innerHTML=getAdminCategoryItems().map((item,i,all)=>'<div class="admin-category-row" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;margin:8px 0;border:1px solid #e8e2f2;border-radius:12px;background:#fff"><span style="flex:1;min-width:130px">'+item.icon+' '+esc2(item.title)+(item.type==='category'?' — '+esc2(item.unit||'পিস'):'')+'</span><button type="button" class="secondary" '+(i===0?'disabled':'')+' aria-label="উপরে নিন" data-key="'+item.key+'" onclick="window.PH.moveUnifiedAdminOption(this.dataset.key,-1)">↑ আগে</button><button type="button" class="secondary" '+(i===all.length-1?'disabled':'')+' aria-label="নিচে নিন" data-key="'+item.key+'" onclick="window.PH.moveUnifiedAdminOption(this.dataset.key,1)">↓ পরে</button>'+(item.type==='category'?'<button type="button" class="danger" data-id="'+String(item.id||'')+'" onclick="window.PH.delCat(this.dataset.id)">মুছুন</button>':item.key==='service:cutting'?'<button type="button" class="secondary" onclick="window.showTab(document.getElementById(&quot;cuttingAdmin&quot;))">কাটিং অর্ডার</button>':'<button type="button" class="secondary" onclick="window.showTab(document.getElementById(&quot;printingAdmin&quot;))">সার্ভিস সম্পাদনা</button>')+'</div>').join('');}
  $('year').textContent=new Date().getFullYear();drawCart();
 }
 window.chooseCategory=function(category){
@@ -233,21 +233,8 @@ $('productForm').onsubmit=async e=>{e.preventDefault();if(productSaveInProgress)
 
 window.PH={
   moveAdminServiceOrder,
- async moveCategory(id,direction){
-  if(!isAdmin)return msg('প্রথমে অ্যাডমিন হিসেবে লগইন করুন');
-  const list=categories.slice().sort((a,b)=>Number(a.sort_order||0)-Number(b.sort_order||0));
-  const from=list.findIndex(c=>String(c.id)===String(id)),to=from+Number(direction);
-  if(from<0||to<0||to>=list.length)return;
-  const current=list[from],other=list[to],currentOrder=Number(current.sort_order||from+1),otherOrder=Number(other.sort_order||to+1),temporaryOrder=Math.max(...list.map(c=>Number(c.sort_order)||0),0)+1000;
-  try{
-   let result=await client.from('categories').update({sort_order:temporaryOrder}).eq('id',current.id);if(result.error)throw result.error;
-   result=await client.from('categories').update({sort_order:currentOrder}).eq('id',other.id);if(result.error)throw result.error;
-   result=await client.from('categories').update({sort_order:otherOrder}).eq('id',current.id);if(result.error)throw result.error;
-   current.sort_order=otherOrder;other.sort_order=currentOrder;
-   categories.sort((a,b)=>Number(a.sort_order||0)-Number(b.sort_order||0));render();
-   msg('ক্যাটাগরির ক্রম সংরক্ষণ হয়েছে');
-  }catch(error){msg('ক্যাটাগরির ক্রম পরিবর্তন হয়নি: '+(error.message||error));await loadAdminData()}
- },
+ async moveCategory(id,direction){return moveUnifiedAdminOption('category:'+String(id),direction)},
+ async moveUnifiedAdminOption(key,direction){return moveUnifiedAdminOption(key,direction)},
  recoveredImages:[],
  useRecoveredImage(index){const url=this.recoveredImages[index];if(!url)return msg('ছবিটি পাওয়া যায়নি');recoveredImageUrl=url;selectedProductImage=null;$('pImage').value='';$('pPreview').src=url;$('editId').value='';$('pName').value='';$('pStock').value='';$('pRetailPrice').value='';$('pPageCount').value='';$('pDescription').value='';$('productFormTitle').textContent='পুরোনো ছবি দিয়ে নতুন পণ্য যোগ করুন';window.showTab('productsAdmin',document.querySelector('.tab'));$('productForm').scrollIntoView({behavior:'smooth'});msg('ছবি নির্বাচন হয়েছে। এখন পণ্যের তথ্য পূরণ করুন।')},
  showDetail(id){const p=products.find(x=>String(x.id)===String(id));if(!p)return;currentDetailProduct=p;$('detailTitle').textContent=p.name;$('detailStock').textContent='';$('detailStock').hidden=true;$('detailQuantity').value='1';const needsPages=isPageCountCategory(p.category),fixedPages=Number(p.pageCount||0);$('detailPageCountField').hidden=!needsPages;$('detailPageCount').readOnly=fixedPages>0;$('detailPageCount').value=fixedPages>0?String(fixedPages):'';$('detailPageCountField').querySelector('label').textContent=fixedPages>0?'প্রতি খাতায় নির্ধারিত পৃষ্ঠা সংখ্যা':'প্রতি খাতায় কত পৃষ্ঠা চান?';$('detailPageCount').placeholder=fixedPages>0?'অ্যাডমিন নির্ধারিত':'যেমন: ৮০';$('detailImage').src=p.image||'';$('detailImage').alt=p.name;$('detailDescription').textContent=p.description||'পণ্যের বিবরণ দেওয়া হয়নি।';const retailPrice=Number(p.retailPrice??p.price??0),options=[];if(retailPrice>0)options.push('<div class="price-option"><label>খুচরা মূল্য</label><strong>'+money(retailPrice)+'</strong></div>');const phone=String(whatsappSettings.number||'').replace(/[^0-9]/g,'').replace(/^0/,'880');const inquiry='আসসালামু আলাইকুম, Paper House থেকে '+p.name+' পণ্যটি পাইকারি দামে নিতে চাই। অনুগ্রহ করে পাইকারি মূল্য ও বিস্তারিত জানাবেন।';const wa=phone?'<a class="primary wholesale-whatsapp-link" href="https://wa.me/'+phone+'?text='+encodeURIComponent(inquiry)+'" target="_blank" rel="noopener">পাইকারি মূল্য — WhatsApp</a>':'<button class="secondary wholesale-whatsapp-link" type="button" id="wholesaleWhatsAppMissing">পাইকারি মূল্য — WhatsApp</button>';$('detailPrices').innerHTML=options.join('')+'<div class="price-option wholesale-price-option"><label>পাইকারি মূল্য</label>'+wa+'</div>';$('detailAddToCart').disabled=retailPrice<=0||Number(p.stock||0)<=0;if($('wholesaleWhatsAppMissing'))$('wholesaleWhatsAppMissing').onclick=()=>msg('অ্যাডমিন প্যানেলের WhatsApp সেটিংসে আগে নম্বর সংরক্ষণ করুন।');updateDetailPurchaseTotal();showModal('productDetailModal')},
@@ -327,20 +314,29 @@ $('printingRequestForm').onsubmit=e=>{
 /* Exam printing sample cards */
 (function(){const st=document.createElement('style');st.textContent=".exam-print-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}.exam-print-option{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--line);border-radius:14px;background:#fff;cursor:pointer}.exam-print-option input{width:18px;height:18px}.exam-print-option img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:9px}.exam-print-option span{display:flex;flex-direction:column;gap:4px}.exam-print-option small{color:var(--muted);line-height:1.45}.exam-admin-option{padding:12px;border:1px solid var(--line);border-radius:12px;margin:10px 0}.exam-admin-option .printing-admin-thumb{width:120px;height:80px;object-fit:cover;border-radius:8px}@media(max-width:520px){.exam-print-options{grid-template-columns:1fr}}";document.head.appendChild(st)})();
 
-function renderAdminServiceOrder(){
- const root=document.querySelector('#categoriesAdmin .admin-service-option-grid');if(!root)return;
- const cards=Array.from(root.querySelectorAll('[data-admin-service-order]'));
- cards.sort((a,b)=>categoryServiceOrder.indexOf(a.dataset.adminServiceOrder)-categoryServiceOrder.indexOf(b.dataset.adminServiceOrder));
- cards.forEach((card,index)=>{root.appendChild(card);const up=card.querySelector('[data-service-move="up"]'),down=card.querySelector('[data-service-move="down"]');if(up)up.disabled=index===0;if(down)down.disabled=index===cards.length-1});
+function getAdminCategoryItems(){
+ const items=categories.map(c=>({key:'category:'+String(c.id),type:'category',id:c.id,title:c.name,icon:c.emoji||'📦',unit:c.unit||'পিস'}));
+ items.push({key:'service:cutting',type:'service',title:'কাস্টম পেপার কাটিং',icon:'✂️'});
+ items.push({key:'service:printing',type:'service',title:'আমাদের প্রিন্টিং সার্ভিস',icon:'🖨️'});
+ const keys=items.map(x=>x.key),saved=Array.isArray(categoryServiceOrder)?categoryServiceOrder:[];
+ const hasUnifiedOrder=saved.some(x=>String(x).startsWith('category:'));
+ const ordered=hasUnifiedOrder?saved.filter(x=>keys.includes(x)):[...items.filter(x=>x.type==='category').map(x=>x.key),...['cutting','printing'].sort((a,b)=>saved.indexOf(a)-saved.indexOf(b)).map(x=>'service:'+x)];
+ const complete=[...ordered,...keys.filter(x=>!ordered.includes(x))];
+ categoryServiceOrder=complete;
+ const byKey=new Map(items.map(x=>[x.key,x]));
+ return complete.map(key=>byKey.get(key)).filter(Boolean);
 }
-async function moveAdminServiceOrder(key,direction){
+function renderAdminServiceOrder(){/* Both service options are displayed in the unified category list. */}
+async function moveUnifiedAdminOption(key,direction){
  if(!isAdmin)return msg('প্রথমে অ্যাডমিন হিসেবে লগইন করুন');
- const from=categoryServiceOrder.indexOf(key),to=from+direction;if(from<0||to<0||to>=categoryServiceOrder.length)return;
- const next=categoryServiceOrder.slice();[next[from],next[to]]=[next[to],next[from]];
+ const list=getAdminCategoryItems().map(x=>x.key),from=list.indexOf(key),to=from+Number(direction);
+ if(from<0||to<0||to>=list.length)return;
+ const next=list.slice();[next[from],next[to]]=[next[to],next[from]];
  const {error}=await client.from('site_settings').update({category_service_order:next}).eq('id',1);
- if(error)return msg('সার্ভিসের ক্রম সংরক্ষণ হয়নি: '+error.message);
- categoryServiceOrder=next;renderAdminServiceOrder();msg('অতিরিক্ত সার্ভিসের ক্রম সংরক্ষণ হয়েছে');
+ if(error)return msg('ক্রম সংরক্ষণ হয়নি: '+error.message);
+ categoryServiceOrder=next;render();msg('ক্যাটাগরি ও সার্ভিসের ক্রম সংরক্ষণ হয়েছে');
 }
+async function moveAdminServiceOrder(key,direction){return moveUnifiedAdminOption('service:'+key,direction)}
 function loadPrintingAdminForm(){
  const root=$('printingAdminList');if(!root)return;
  const services=printingServices.slice().sort((a,b)=>Number(a.sort_order||0)-Number(b.sort_order||0));
