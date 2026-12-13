@@ -1194,15 +1194,15 @@ body main{background:transparent}
   <h3>অতিরিক্ত সার্ভিস অপশন</h3>
   <p class="sub">এগুলো পণ্য ক্যাটাগরি নয়। আগের মতোই আলাদা সার্ভিস হিসেবে কাজ করবে।</p>
   <div class="admin-service-option-grid">
-    <article class="admin-service-option">
+    <article class="admin-service-option" data-admin-service-order="cutting">
       <span class="admin-service-icon">✂️</span>
       <div><strong>কাস্টম পেপার কাটিং</strong><small>নিজের মাপে কাটিংয়ের অনুরোধ</small></div>
-      <button type="button" class="secondary" onclick="document.getElementById('cuttingAdmin')&&window.showTab('cuttingAdmin')">কাটিং অর্ডার দেখুন</button>
+      <div class="admin-service-actions"><button type="button" class="secondary" data-service-move="up" onclick="window.PH.moveAdminServiceOrder('cutting',-1)">↑ আগে</button><button type="button" class="secondary" data-service-move="down" onclick="window.PH.moveAdminServiceOrder('cutting',1)">↓ পরে</button><button type="button" class="secondary" onclick="document.getElementById('cuttingAdmin')&&window.showTab('cuttingAdmin')">কাটিং অর্ডার দেখুন</button></div>
     </article>
-    <article class="admin-service-option">
+    <article class="admin-service-option" data-admin-service-order="printing">
       <span class="admin-service-icon">🖨️</span>
       <div><strong>আমাদের প্রিন্টিং সার্ভিস</strong><small>সব ধরনের প্রিন্টিং অপশন</small></div>
-      <button type="button" class="secondary" onclick="window.showTab('printingAdmin')">সার্ভিস সম্পাদনা</button>
+      <div class="admin-service-actions"><button type="button" class="secondary" data-service-move="up" onclick="window.PH.moveAdminServiceOrder('printing',-1)">↑ আগে</button><button type="button" class="secondary" data-service-move="down" onclick="window.PH.moveAdminServiceOrder('printing',1)">↓ পরে</button><button type="button" class="secondary" onclick="window.showTab('printingAdmin')">সার্ভিস সম্পাদনা</button></div>
     </article>
   </div>
 </div></div>
@@ -1447,6 +1447,9 @@ main#home>.hero{display:none!important}
 #admin .admin-service-option strong{font-size:13px}
 #admin .admin-service-option small{font-size:11px;color:#77718b;margin-top:3px}
 #admin .admin-service-option button{font-size:11px;padding:8px 10px}
+#admin .admin-service-actions{display:flex;flex-wrap:wrap;gap:5px;width:100%;margin-top:5px}
+#admin .admin-service-actions button{font-size:10px;padding:7px 9px}
+#admin .admin-service-actions button:disabled{opacity:.4;cursor:not-allowed}
 @media(max-width:560px){#admin .admin-service-option-grid{grid-template-columns:1fr}#admin .admin-service-option{padding:10px}}
 </style>
 
