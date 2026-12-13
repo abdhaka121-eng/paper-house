@@ -1102,6 +1102,10 @@ body main{background:transparent}
 @media(max-width:560px){.printing-services{width:92%;padding:13px;margin-bottom:30px;border-radius:17px}.printing-grid{gap:9px}.printing-card{border-radius:13px}.printing-card-body{padding:9px}.printing-card h3{font-size:12px}.printing-card p{font-size:10px;min-height:42px}.printing-tags{gap:4px;margin:7px 0}.printing-tags span{font-size:9px;padding:4px 6px}.printing-select{font-size:11px;padding:9px 4px}.printing-head p{font-size:11px}.printing-detail-grid{grid-template-columns:1fr}}
 </style>
 <style>.poster-print-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0 16px}.poster-print-option{display:flex;flex-direction:column;gap:7px;border:1px solid var(--border,#ddd);border-radius:12px;padding:7px;min-width:0;cursor:pointer;overflow:hidden}.poster-print-option input{align-self:flex-start}.poster-sample-crop{display:block;width:100%;aspect-ratio:1/1;background-repeat:no-repeat;background-size:300% 200%;border-radius:8px}.poster-print-option b{display:block;font-size:14px}.poster-print-option small{display:block;font-size:12px;line-height:1.4}.poster-size-field{margin-top:12px}.poster-custom-size{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.poster-custom-size[hidden]{display:none!important}@media(min-width:700px){.poster-print-options{grid-template-columns:repeat(3,minmax(0,1fr))}}</style><style>#printingPageCountField[hidden]{display:none!important}</style><style id="paper-house-clean-top-and-floating-actions-v2">
+/* Compact header with the original animated paper-making machine restored */
+.paper-brand-layout{justify-content:space-between!important;min-height:126px!important}
+.paper-brand-layout>.factory-art{display:block!important;position:relative!important;flex:0 0 168px!important;width:400px!important;height:310px!important;min-height:310px!important;max-height:310px!important;max-width:none!important;margin:0!important;zoom:.42!important;overflow:hidden!important;border-radius:12px!important}
+.paper-brand-layout>.factory-art .paper-production-scene{display:block!important}
 /* Compact, uncluttered storefront brand header */
 .paper-brand-banner{padding:8px 3%!important;background:linear-gradient(110deg,#f1f7ff,#f8f3ff,#fff8f1)!important}
 .paper-brand-card{min-height:0!important;padding:10px 16px!important;border:1px solid #e4def5!important;border-radius:18px!important;background:linear-gradient(105deg,#fff,#f8faff)!important;box-shadow:0 5px 18px rgba(48,35,91,.09)!important;animation:none!important}
@@ -1117,7 +1121,9 @@ main#home>.hero{display:none!important}
 @media(max-width:560px){
  .paper-brand-banner{padding:6px 3%!important}
  .paper-brand-card{padding:8px 12px!important;border-radius:15px!important}
- .paper-brand-layout{min-height:52px!important;gap:9px!important}
+ .paper-brand-layout{min-height:100px!important;gap:6px!important}
+ .paper-brand-layout>.factory-art{flex:0 0 112px!important;width:336px!important;height:275px!important;min-height:275px!important;max-height:275px!important;zoom:.33!important}
+
  .paper-brand-logo{width:52px!important;height:52px!important;flex-basis:52px!important}
  .paper-brand-logo img,.paper-brand-logo .brandmark{max-height:52px!important}
  #myOrdersNav.floating-my-orders{left:10px!important;bottom:12px!important;min-height:45px!important;padding:10px 13px!important;font-size:13px!important}
@@ -1320,9 +1326,9 @@ main#home>.hero{display:none!important}
   const cart=document.getElementById('cartOpen');
   if(layout){
    const copy=layout.querySelector('.hero-copy');
-   const art=layout.querySelector('.factory-art');
+   const art=layout.querySelector('.factory-art')||hero?.querySelector('.factory-art');
    if(copy)copy.remove();
-   if(art)art.remove();
+   if(art&&art.parentElement!==layout)layout.appendChild(art);
    layout.dataset.cleanHeader='yes';
   }
   if(hero)hero.style.display='none';
