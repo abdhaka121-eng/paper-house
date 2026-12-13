@@ -1399,3 +1399,25 @@ main#home>.hero{display:none!important}
  #categories .category-feature-banner>.category-cards-layout{margin-bottom:16px}
 }
 </style>
+
+<style id="paper-house-admin-product-grid-fix">
+/* Keep the admin product list in a compact, responsive card grid. */
+#admin #adminProducts.admin-product-grid{
+  display:grid!important;
+  grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  gap:12px!important;
+  align-items:stretch;
+}
+#admin #adminProducts .admin-product-card{
+  width:auto!important;
+  min-width:0!important;
+  max-width:none!important;
+}
+@media(max-width:850px){
+  #admin #adminProducts.admin-product-grid{
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;
+    gap:7px!important;
+  }
+}
+</style>
+
