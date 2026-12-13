@@ -452,7 +452,7 @@ async function showCustomerOrders(){
  async function loadOrdersForPhone(phone,results){
   results.textContent='আপনার অর্ডার খোঁজা হচ্ছে…';
   const {data,error}=await client.rpc('get_paper_house_customer_orders',{p_phone:phone});
-  if(error){results.textContent='অর্ডার খুঁজে পাওয়া যায়নি। আবার চেষ্টা করুন।';console.warn('Guest order lookup failed:',error.message);return}
+  if(error){results.innerHTML='অর্ডার খুঁজে পাওয়া যায়নি। আবার চেষ্টা করুন। <button class="secondary" type="button" id="changeGuestOrderPhoneOnError">নম্বর পরিবর্তন</button>';console.warn('Guest order lookup failed:',error.message);$('changeGuestOrderPhoneOnError').onclick=()=>{localStorage.removeItem('ph_guest_order_phone');renderPhoneEntry()};return}
   localStorage.setItem('ph_guest_order_phone',phone);
   results.innerHTML='<div class="order-lookup-saved"><span>মোবাইল নম্বর: <b>'+esc2(phone)+'</b></span> <button class="secondary" type="button" id="changeGuestOrderPhone">নম্বর পরিবর্তন</button></div>' +
    ((data||[]).map(o=>customerOrderCard(o,false)).join('')||
