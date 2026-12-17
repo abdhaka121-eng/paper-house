@@ -1590,3 +1590,25 @@ body{
   body{background-attachment:scroll!important}
 }
 </style>
+
+<style id="paper-house-premium-paper-flow-final">
+/* Premium Paper Flow: animated ivory, blue, lavender and peach canvas.
+   Keep product cards, pricing, order forms and all existing functionality untouched. */
+html{min-height:100%;background:#f8f7fb!important}
+body{
+  min-height:100vh;
+  background:linear-gradient(120deg,#f4f0e8 0%,#e7f1ff 26%,#eee8ff 52%,#ffede5 76%,#e8f5f4 100%)!important;
+  background-size:320% 320%!important;
+  animation:paperFlowCanvas 26s ease-in-out infinite!important;
+}
+@keyframes paperFlowCanvas{
+  0%,100%{background-position:0% 45%}
+  50%{background-position:100% 55%}
+}
+@media(prefers-reduced-motion:reduce){
+  body{animation:none!important;background-position:center!important}
+}
+@media(max-width:650px){
+  body{background-attachment:scroll!important}
+}
+</style>
